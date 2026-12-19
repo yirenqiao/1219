@@ -1,0 +1,59 @@
+{
+  "id": "backup-with-cleanup",
+  "name": "目录备份（失败自动清理）",
+  "description": "把一个目录打包成带日期的压缩包并校验，只保留最近几份；打包或校验失败时删除半成品。演示 on_failure / always 条件和排队策略。",
+  "schedule": "0 3 * * sun",
+  "timezone": "Asia/Tokyo",
+  "concurrency": "queue",
+  "timeout": "30m",
+  "params": [
+    { "name": "source", "default": ".", "description": "要备份的目录（相对路径以本文件所在目录为准）" },
+    { "name": "dest", "default": "/tmp/flowforge-backups", "description": "备份存放目录" },
+    { "name": "keep", "default": "3", "description": "保留最近几份" }
+  ],
+  "env": {
+    "SRC": "{{params.source}}",
+    "DEST": "{{params.dest}}",
+    "ARCHIVE": "{{params.dest}}/backup-{{run.id}}.tar.gz"
+  },
+  "tasks": [
+    {
+      "id": "prepare",
+      "name": "检查源目录",
+      "command": "set -eu\ntest -d \"$SRC\" || { echo \"源目录不存在：$SRC\" >&2; exit 1; }\nmkdir -p \"$DEST\"\necho \"待备份：$(cd \"$SRC\" && pwd)（$(find \"$SRC\" -type f | wc -l) 个文件）\""
+    },
+    {
+      "id": "archive",
+      "name": "打包",
+      "depends_on": ["prepare"],
+      "timeout": "20m",
+      "command": "set -eu\ntar -czf \"$ARCHIVE.partial\" -C \"$SRC\" .\nmv \"$ARCHIVE.partial\" \"$ARCHIVE\"\nls -l \"$ARCHIVE\"\necho \"$ARCHIVE\""
+    },
+    {
+      "id": "verify",
+      "name": "校验压缩包",
+      "depends_on": ["archive"],
+      "command": "set -eu\nFILE={{tasks.archive.output | quote}}\ngzip -t \"$FILE\"\nCOUNT=$(tar -tzf \"$FILE\" | wc -l)\ntest \"$COUNT\" -gt 0\necho \"压缩包内共 $COUNT 项\"\ncksum \"$FILE\" | cut -d' ' -f1"
+    },
+    {
+      "id": "rotate",
+      "name": "清理旧备份",
+      "depends_on": ["verify"],
+      "command": "set -eu\ncd \"$DEST\"\nls -1t backup-*.tar.gz 2>/dev/null | tail -n +$(($FF_PARAM_KEEP + 1)) | while read -r old; do echo \"删除旧备份 $old\"; rm -f -- \"$old\"; done\necho \"当前保留 $(ls -1 backup-*.tar.gz | wc -l) 份\""
+    },
+    {
+      "id": "cleanup_failed",
+      "name": "失败清理",
+      "depends_on": ["archive", "verify"],
+      "when": "on_failure",
+      "command": "rm -f -- \"$ARCHIVE\" \"$ARCHIVE.partial\"\necho \"备份失败，已删除半成品 $ARCHIVE\""
+    },
+    {
+      "id": "report",
+      "name": "汇报结果",
+      "depends_on": ["rotate", "cleanup_failed"],
+      "when": "always",
+      "command": "echo \"打包：{{tasks.archive.status}}，校验：{{tasks.verify.status}}，校验和：$FF_OUTPUT_VERIFY\""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "flaky-retry",
+  "name": "不稳定任务与重试",
+  "description": "模拟一个前两次必定失败的任务，演示指数退避重试、任务超时和并行度限制。只能手动触发。",
+  "max_parallel": 2,
+  "timeout": "5m",
+  "params": [
+    { "name": "fail_times", "default": "2", "description": "flaky 任务先失败几次再成功" },
+    { "name": "slow_seconds", "default": "1", "description": "slow 任务睡眠的秒数（超过 5 秒会触发任务超时）" }
+  ],
+  "tasks": [
+    {
+      "id": "flaky",
+      "name": "不稳定的调用",
+      "retries": 3,
+      "retry_delay": "1s",
+      "retry_backoff": 2,
+      "retry_max_delay": "10s",
+      "command": "echo \"第 $FLOWFORGE_ATTEMPT 次尝试\"\nif [ \"$FLOWFORGE_ATTEMPT\" -le \"$FF_PARAM_FAIL_TIMES\" ]; then echo \"模拟的瞬时故障\" >&2; exit 75; fi\necho \"成功\"\necho \"attempt-$FLOWFORGE_ATTEMPT\""
+    },
+    {
+      "id": "slow",
+      "name": "有超时的慢任务",
+      "timeout": "5s",
+      "command": "echo \"睡眠 $FF_PARAM_SLOW_SECONDS 秒\"\nsleep \"$FF_PARAM_SLOW_SECONDS\"\necho done"
+    },
+    {
+      "id": "fanout_a",
+      "name": "并行分支 A",
+      "depends_on": ["flaky"],
+      "command": "sleep 1; echo \"A 收到 $FF_OUTPUT_FLAKY\""
+    },
+    {
+      "id": "fanout_b",
+      "name": "并行分支 B",
+      "depends_on": ["flaky"],
+      "command": "sleep 1; echo \"B 收到 $FF_OUTPUT_FLAKY\""
+    },
+    {
+      "id": "fanout_c",
+      "name": "并行分支 C",
+      "depends_on": ["flaky"],
+      "command": "sleep 1; echo \"C 收到 $FF_OUTPUT_FLAKY\""
+    },
+    {
+      "id": "summary",
+      "name": "汇总",
+      "depends_on": ["fanout_a", "fanout_b", "fanout_c", "slow"],
+      "when": "always",
+      "command": "echo \"flaky={{tasks.flaky.status}} slow={{tasks.slow.status}} A={{tasks.fanout_a.status}} B={{tasks.fanout_b.status}} C={{tasks.fanout_c.status}}\""
+    }
+  ]
+}

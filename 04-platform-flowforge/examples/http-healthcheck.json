@@ -1,0 +1,42 @@
+{
+  "id": "http-healthcheck",
+  "name": "HTTP 健康检查",
+  "description": "每 5 分钟探测一个 HTTP 接口，并核对响应内容；失败时执行告警任务。默认探测 FlowForge 自己的健康检查接口。演示 http 任务、重试和 on_failure。",
+  "schedule": "*/5 * * * *",
+  "concurrency": "skip",
+  "timeout": "2m",
+  "catchup": false,
+  "params": [
+    { "name": "url", "default": "http://127.0.0.1:3500/api/health", "description": "要探测的地址" },
+    { "name": "expect", "default": "ok", "description": "响应里必须出现的文本" }
+  ],
+  "tasks": [
+    {
+      "id": "probe",
+      "name": "探测接口",
+      "type": "http",
+      "method": "GET",
+      "url": "{{params.url}}",
+      "headers": { "Accept": "application/json" },
+      "expect_status": [200],
+      "timeout": "10s",
+      "retries": 2,
+      "retry_delay": "3s",
+      "retry_backoff": 2
+    },
+    {
+      "id": "check_body",
+      "name": "核对响应",
+      "depends_on": ["probe"],
+      "env": { "BODY": "{{tasks.probe.output}}" },
+      "command": "case \"$BODY\" in *\"$FF_PARAM_EXPECT\"*) echo \"响应正常：$BODY\" ;; *) echo \"响应里没有 $FF_PARAM_EXPECT：$BODY\" >&2; exit 1 ;; esac"
+    },
+    {
+      "id": "alert",
+      "name": "告警",
+      "depends_on": ["probe", "check_body"],
+      "when": "on_failure",
+      "command": "echo \"[告警] $FF_PARAM_URL 探测失败（HTTP 状态：{{tasks.probe.exit_code}}，探测结果：{{tasks.probe.status}}）\" >&2\necho \"这里可以换成发邮件、调用 Webhook 等真正的通知方式\""
+    }
+  ]
+}

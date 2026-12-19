@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FlowForge</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip"></a>
+  <div id="offline" class="banner hidden" role="alert" data-i18n="error.offline_banner"></div>
+
+  <section id="login" class="login hidden" aria-labelledby="login-title">
+    <form id="login-form" class="panel" autocomplete="off">
+      <h1 id="login-title">FlowForge</h1>
+      <p class="muted" data-i18n="app.tagline"></p>
+      <label><span data-i18n="lang.label"></span>
+        <select class="lang-select" data-i18n-aria-label="lang.label"></select></label>
+      <label><span data-i18n="login.token"></span>
+        <input id="login-token" name="token" type="password" required maxlength="512" autocomplete="off" spellcheck="false"></label>
+      <p class="hint" data-i18n="login.hint"></p>
+      <label class="check"><input id="login-remember" type="checkbox"> <span data-i18n="login.remember"></span></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button type="submit" id="login-submit" class="primary" data-i18n="login.submit"></button>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <a class="brand" href="#/">FlowForge</a>
+      <nav aria-label="main" data-i18n-aria-label="nav.label">
+        <a href="#/" data-nav="dashboard" data-i18n="nav.dashboard"></a>
+        <a href="#/workflows" data-nav="workflows" data-i18n="nav.workflows"></a>
+        <a href="#/runs" data-nav="runs" data-i18n="nav.runs"></a>
+      </nav>
+      <div class="topbar-right">
+        <span id="live" class="live" role="status"><span class="dot" aria-hidden="true"></span><span id="live-text"></span></span>
+        <select class="lang-select" data-i18n-aria-label="lang.label"></select>
+        <button type="button" id="logout" class="ghost" data-i18n="nav.logout"></button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer"><span id="version"></span></footer>
+  </div>
+
+  <dialog id="trigger-dialog" aria-labelledby="trigger-title">
+    <form id="trigger-form" method="dialog">
+      <h2 id="trigger-title"></h2>
+      <p id="trigger-desc" class="muted"></p>
+      <div id="trigger-params"></div>
+      <p id="trigger-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" id="trigger-cancel" class="ghost" data-i18n="action.close"></button>
+        <button type="submit" id="trigger-submit" class="primary" data-i18n="action.trigger"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" id="confirm-no" class="ghost" data-i18n="action.close"></button>
+        <button type="button" id="confirm-yes" class="danger"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <noscript>FlowForge needs JavaScript. / FlowForge 需要启用 JavaScript。/ FlowForge には JavaScript が必要です。</noscript>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

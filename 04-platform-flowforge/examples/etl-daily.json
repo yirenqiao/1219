@@ -1,0 +1,61 @@
+{
+  "id": "etl-daily",
+  "name": "每日销售数据 ETL",
+  "description": "抽取 → 校验 → 两路并行转换 → 汇总报表；无论成败最后都清理临时目录。演示依赖关系、并行、上游输出引用和 always 条件。",
+  "schedule": "30 2 * * *",
+  "timezone": "Asia/Shanghai",
+  "concurrency": "skip",
+  "max_parallel": 2,
+  "timeout": "10m",
+  "params": [
+    { "name": "date", "default": "", "description": "业务日期（YYYY-MM-DD），留空则使用调度日期" },
+    { "name": "rows", "default": "2000", "description": "模拟生成的订单行数" },
+    { "name": "workdir", "default": "/tmp", "description": "临时文件和报表的存放目录" }
+  ],
+  "env": {
+    "WORK": "{{params.workdir}}/flowforge-etl-{{run.id}}",
+    "BIZ_DATE": "{{params.date}}",
+    "RUN_DATE": "{{run.date}}"
+  },
+  "tasks": [
+    {
+      "id": "extract",
+      "name": "抽取订单",
+      "command": "set -eu\nDAY=\"${BIZ_DATE:-$RUN_DATE}\"\nmkdir -p \"$WORK\"\nawk -v n=\"$FF_PARAM_ROWS\" -v day=\"$DAY\" 'BEGIN { srand(42); split(\"north south east west\", r, \" \"); split(\"laptop phone tablet monitor keyboard\", p, \" \"); print \"date,region,product,qty,amount\"; for (i = 1; i <= n; i++) { q = int(rand() * 5) + 1; printf \"%s,%s,%s,%d,%.2f\\n\", day, r[int(rand() * 4) + 1], p[int(rand() * 5) + 1], q, q * (50 + rand() * 950) } }' > \"$WORK/orders.csv\"\necho \"业务日期 $DAY，已生成 $(($(wc -l < \"$WORK/orders.csv\") - 1)) 行\"\necho \"$WORK/orders.csv\"",
+      "timeout": "2m"
+    },
+    {
+      "id": "validate",
+      "name": "校验数据",
+      "depends_on": ["extract"],
+      "command": "set -eu\nFILE={{tasks.extract.output | quote}}\ntest -s \"$FILE\"\nBAD=$(awk -F, 'NR > 1 && (NF != 5 || $4 <= 0 || $5 <= 0)' \"$FILE\" | wc -l)\nif [ \"$BAD\" -gt 0 ]; then echo \"发现 $BAD 行脏数据\" >&2; exit 1; fi\necho \"校验通过\"\necho \"$FILE\""
+    },
+    {
+      "id": "by_region",
+      "name": "按地区汇总",
+      "depends_on": ["validate"],
+      "command": "set -eu\nawk -F, 'NR > 1 { qty[$2] += $4; amt[$2] += $5 } END { for (k in qty) printf \"%s,%d,%.2f\\n\", k, qty[k], amt[k] }' {{tasks.validate.output | quote}} | sort > \"$WORK/by_region.csv\"\ncat \"$WORK/by_region.csv\"\necho \"$WORK/by_region.csv\""
+    },
+    {
+      "id": "top_products",
+      "name": "畅销商品",
+      "depends_on": ["validate"],
+      "command": "set -eu\nawk -F, 'NR > 1 { amt[$3] += $5 } END { for (k in amt) printf \"%.2f,%s\\n\", amt[k], k }' {{tasks.validate.output | quote}} | sort -t, -k1,1 -nr | head -n 3 > \"$WORK/top_products.csv\"\ncat \"$WORK/top_products.csv\"\necho \"$WORK/top_products.csv\""
+    },
+    {
+      "id": "load",
+      "name": "生成报表",
+      "depends_on": ["by_region", "top_products"],
+      "retries": 2,
+      "retry_delay": "2s",
+      "command": "set -eu\nOUT=\"$FF_PARAM_WORKDIR/flowforge-sales-report-${BIZ_DATE:-$RUN_DATE}.txt\"\n{\n  echo \"销售日报 ${BIZ_DATE:-$RUN_DATE}\"\n  echo \"== 地区（地区,件数,金额）==\"\n  cat {{tasks.by_region.output | quote}}\n  echo \"== 销售额前三（金额,商品）==\"\n  cat {{tasks.top_products.output | quote}}\n} > \"$OUT.tmp\"\nmv \"$OUT.tmp\" \"$OUT\"\ncat \"$OUT\"\necho \"$OUT\""
+    },
+    {
+      "id": "cleanup",
+      "name": "清理临时目录",
+      "depends_on": ["load"],
+      "when": "always",
+      "command": "rm -rf \"$WORK\"\necho \"已清理 $WORK（load 的状态：{{tasks.load.status}}）\""
+    }
+  ]
+}

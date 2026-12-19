@@ -1,0 +1,10 @@
+# 构建产物与运行数据不入库
+/flowforge
+/bin/
+/data/
+/dist/
+*.log
+*.test
+*.out
+.env
+node_modules/

@@ -1,0 +1,6 @@
+.git
+data
+flowforge
+test
+*.md
+.env
