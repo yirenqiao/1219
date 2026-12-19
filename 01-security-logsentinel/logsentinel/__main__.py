@@ -6,7 +6,9 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
+from . import i18n
 from .detectors import Config, analyze
+from .i18n import t
 from .parser import parse_lines
 from .report import render_blocklist, render_html, render_json
 from .samples import generate
@@ -14,29 +16,36 @@ from .samples import generate
 
 def _print_summary(res) -> None:
     s = res.summary()
-    print(f"请求 {s['total_requests']} 条 | 独立 IP {s['unique_ips']} | 告警 {s['alerts_total']} 条")
-    print("告警类别:", ", ".join(f"{k}={v}" for k, v in s["alerts_by_category"].items()) or "无")
-    print(f"\n{'IP':<18}{'等级':<10}{'风险分':<8}{'请求':<7}{'告警':<6}类别")
+    print(t("cli.summary", requests=s["total_requests"], ips=s["unique_ips"], alerts=s["alerts_total"]))
+    print(t("cli.categories") + ":",
+          ", ".join(f"{k}={v}" for k, v in s["alerts_by_category"].items()) or t("cli.none"))
+    print(f"\n{'IP':<18}{t('col.level'):<10}{t('col.risk'):<8}{t('col.requests'):<9}{t('col.alerts'):<8}"
+          f"{t('col.category')}")
     for o in s["top_offenders"][:10]:
         print(f"{o['ip']:<18}{o['level']:<12}{o['risk']:<11}{o['requests']:<9}{o['alerts']:<8}"
               f"{','.join(o['categories'])}")
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(prog="logsentinel", description="Web 访问日志入侵检测")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    # 先确定语言，再构建解析器，这样 --help 也使用所选语言
+    i18n.set_lang(i18n.detect(argv, "LOGSENTINEL_LANG"))
+    p = argparse.ArgumentParser(prog="logsentinel", description=t("cli.desc"))
+    p.add_argument("--lang", choices=i18n.LANGS, help=t("cli.lang"))
     sub = p.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("analyze", help="分析 combined 格式访问日志（- 表示标准输入）")
+    a = sub.add_parser("analyze", help=t("cli.analyze"))
     a.add_argument("logfile")
-    d = sub.add_parser("demo", help="生成模拟攻击日志并分析")
-    d.add_argument("--save-log", help="把模拟日志写入该文件")
+    d = sub.add_parser("demo", help=t("cli.demo"))
+    d.add_argument("--save-log", help=t("cli.save_log"))
     for sp in (a, d):
-        sp.add_argument("--html", help="输出 HTML 报告路径")
-        sp.add_argument("--json", help="输出 JSON 结果路径")
-        sp.add_argument("--blocklist", help="输出 nginx deny 封禁建议路径")
+        sp.add_argument("--lang", choices=i18n.LANGS, default=argparse.SUPPRESS, help=t("cli.lang"))
+        sp.add_argument("--html", help=t("cli.html"))
+        sp.add_argument("--json", help=t("cli.json"))
+        sp.add_argument("--blocklist", help=t("cli.blocklist"))
         sp.add_argument("--brute-threshold", type=int, default=8)
         sp.add_argument("--scan-threshold", type=int, default=15)
         sp.add_argument("--flood-threshold", type=int, default=100)
-        sp.add_argument("--flood-window", type=float, default=10, help="秒")
+        sp.add_argument("--flood-window", type=float, default=10, help=t("cli.seconds"))
     args = p.parse_args(argv)
 
     if args.cmd == "demo":

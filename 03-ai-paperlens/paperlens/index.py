@@ -7,6 +7,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .i18n import t
 from .text import tokenize
 
 DEFAULT_CORPUS = Path(__file__).resolve().parent.parent / "data" / "papers.json"
@@ -35,7 +36,7 @@ def load_corpus(path: str | Path = DEFAULT_CORPUS) -> list[Paper]:
     papers = [Paper(**row) for row in json.loads(Path(path).read_text(encoding="utf-8"))]
     ids = {p.id for p in papers}
     if len(ids) != len(papers):
-        raise ValueError("语料中存在重复的论文 id")
+        raise ValueError(t("err.duplicate"))
     for p in papers:
         p.cites = [c for c in p.cites if c in ids]  # 丢弃指向语料外的引用
     return papers
@@ -88,7 +89,7 @@ class Index:
 
     def search(self, query: str, top_k: int = 5, method: str = "hybrid") -> list[tuple[Paper, float]]:
         if method not in ("bm25", "tfidf", "hybrid"):
-            raise ValueError(f"未知检索方式: {method}")
+            raise ValueError(t("err.method", method=method))
         ranking = getattr(self, method)(query)
         return [(self.papers[i], round(s, 4)) for i, s in ranking[:top_k]]
 
@@ -101,7 +102,7 @@ class Index:
         for i, p in enumerate(self.papers):
             if p.id == paper_id:
                 return i
-        raise KeyError(f"未找到论文: {paper_id}（可用 id: {', '.join(p.id for p in self.papers)}）")
+        raise KeyError(t("err.not_found", id=paper_id, ids=", ".join(p.id for p in self.papers)))
 
 
 def cosine(a: dict[str, float], b: dict[str, float]) -> float:

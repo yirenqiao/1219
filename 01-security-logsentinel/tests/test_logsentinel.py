@@ -75,3 +75,26 @@ def test_html_report_escapes_attacker_payload():
 def test_entropy():
     assert shannon_entropy("aaaa") == 0
     assert shannon_entropy("abcd") == 2
+
+
+def test_three_languages():
+    from logsentinel import i18n
+    from logsentinel.__main__ import main
+
+    for key, values in i18n.MESSAGES.items():
+        assert len(values) == 3 and all(values), key
+    assert {r.id for r in __import__("logsentinel.rules", fromlist=["RULES"]).RULES} <= set(i18n.MESSAGES)
+    titles = {"zh": "威胁分析报告", "ja": "脅威分析レポート", "en": "Threat Analysis Report"}
+    try:
+        for lang, title in titles.items():
+            i18n.set_lang(lang)
+            res = analyze(parse_lines(generate()))
+            html_out = render_html(res)
+            assert title in html_out and f'<html lang="{lang}">' in html_out
+            brute = next(a for a in res.alerts if a.rule_id == "BRUTE-001")
+            assert brute.name == i18n.MESSAGES["BRUTE-001"][i18n.LANGS.index(lang)]
+        assert i18n.detect(["demo", "--lang", "ja"], "X_UNSET") == "ja"
+        assert i18n.detect(["--lang=en"], "X_UNSET") == "en"
+        assert main(["demo", "--lang", "en"]) == 2 and i18n.get_lang() == "en"
+    finally:
+        i18n.set_lang("zh")

@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 
 from .analysis import textrank_summary
+from .i18n import get_lang, t
 from .index import Index, Paper
 from .text import sentences, tokenize
 
@@ -19,12 +20,19 @@ step, so some may be irrelevant to the question; ignore those.
 Support each claim with a citation in the form [paper_id], using the id attribute of the paper it comes
 from. If the provided papers do not contain enough information to answer, say so plainly instead of
 drawing on outside knowledge, because the reader relies on every statement being traceable to a source.
-Reply in the same language the question is written in."""
+Reply in {language}."""
 
 REVIEW_PROMPT = """Write a short literature review on the topic below, using only the papers provided
 inside <papers>. Organize it by theme rather than paper by paper, explain how the works build on each
 other (each paper lists the ids it cites), and note open problems the papers themselves point to.
-Cite with [paper_id]. Reply in the same language the topic is written in."""
+Cite with [paper_id]. Reply in {language}."""
+
+LANGUAGE_NAMES = {"zh": "Simplified Chinese", "ja": "Japanese", "en": "English"}
+
+
+def _prompt(template: str) -> str:
+    """回答语言跟随所选界面语言。"""
+    return template.format(language=LANGUAGE_NAMES[get_lang()])
 
 
 @dataclass
@@ -64,7 +72,7 @@ def _ask_claude(system: str, user: str) -> str:
         messages=[{"role": "user", "content": user}],
     )
     if response.stop_reason == "refusal":
-        raise RuntimeError("模型拒绝回答该请求")
+        raise RuntimeError(t("qa.refused"))
     return "".join(block.text for block in response.content if block.type == "text").strip()
 
 
@@ -73,19 +81,19 @@ def _generate(system: str, user: str) -> tuple[str | None, str]:
     try:
         import anthropic
     except ImportError:
-        return None, "未安装 anthropic SDK（pip install anthropic）"
+        return None, t("qa.no_sdk")
     try:
         return _ask_claude(system, user), ""
     except anthropic.AuthenticationError:
-        return None, "Claude API 凭据无效"
+        return None, t("qa.auth")
     except anthropic.RateLimitError:
-        return None, "Claude API 触发限流"
+        return None, t("qa.rate")
     except anthropic.APIStatusError as err:
-        return None, f"Claude API 返回错误 {err.status_code}"
+        return None, t("qa.status", code=err.status_code)
     except anthropic.APIConnectionError:
-        return None, "无法连接 Claude API"
+        return None, t("qa.conn")
     except (anthropic.AnthropicError, RuntimeError) as err:  # 含未配置凭据的情况
-        return None, f"Claude 不可用：{err}"
+        return None, t("qa.unavailable", detail=err)
 
 
 def _offline_answer(question: str, papers: list[Paper]) -> str:
@@ -98,16 +106,16 @@ def _offline_answer(question: str, papers: list[Paper]) -> str:
             if overlap:
                 scored.append((-overlap, rank, sent, p.id))
     if not scored:
-        return "检索到的论文中没有与该问题直接相关的内容。"
+        return t("qa.no_match")
     return "\n".join(f"- {sent} [{pid}]" for _, _, sent, pid in sorted(scored)[:4])
 
 
 def answer(index: Index, question: str, top_k: int = 4, offline: bool = False) -> Answer:
     sources = [p for p, _ in index.search(question, top_k=top_k)]
     if not sources:
-        return Answer("语料库中没有检索到相关论文。", [], "offline")
-    text, note = (None, "已指定离线模式") if offline else _generate(
-        SYSTEM_PROMPT, f"{format_context(sources)}\n\nQuestion: {question}")
+        return Answer(t("qa.no_papers"), [], "offline")
+    text, note = (None, t("qa.offline_flag")) if offline else _generate(
+        _prompt(SYSTEM_PROMPT), f"{format_context(sources)}\n\nQuestion: {question}")
     if text is None:
         return Answer(_offline_answer(question, sources), sources, "offline", note)
     return Answer(text, sources, "claude")
@@ -116,9 +124,9 @@ def answer(index: Index, question: str, top_k: int = 4, offline: bool = False) -
 def review(index: Index, topic: str, top_k: int = 8, offline: bool = False) -> Answer:
     sources = sorted((p for p, _ in index.search(topic, top_k=top_k)), key=lambda p: p.year)
     if not sources:
-        return Answer("语料库中没有检索到相关论文。", [], "offline")
-    text, note = (None, "已指定离线模式") if offline else _generate(
-        REVIEW_PROMPT, f"{format_context(sources)}\n\nTopic: {topic}")
+        return Answer(t("qa.no_papers"), [], "offline")
+    text, note = (None, t("qa.offline_flag")) if offline else _generate(
+        _prompt(REVIEW_PROMPT), f"{format_context(sources)}\n\nTopic: {topic}")
     if text is None:  # 离线：按时间线列出每篇的 TextRank 要点
         lines = [f"- {p.year} {p.title} [{p.id}]: {' '.join(textrank_summary(p.abstract, 1))}" for p in sources]
         return Answer("\n".join(lines), sources, "offline", note)

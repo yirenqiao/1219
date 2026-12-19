@@ -3,9 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 class HttpError extends Error {
-  constructor(status, message, extra = {}) {
-    super(message);
+  /** code 对应 i18n.js 中的文案键，params 用于填充占位符，extra 原样并入响应体。 */
+  constructor(status, code, params = {}, extra = {}) {
+    super(code);
     this.status = status;
+    this.code = code;
+    this.params = params;
     this.extra = extra;
   }
 }
@@ -40,14 +43,14 @@ function readJson(req, limit = 64 * 1024) {
   return new Promise((resolve, reject) => {
     if (req.method === 'GET' || req.method === 'DELETE') return resolve({});
     if (!/^application\/json/i.test(req.headers['content-type'] || '')) {
-      return reject(new HttpError(415, 'Content-Type 必须为 application/json'));
+      return reject(new HttpError(415, 'json_required'));
     }
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
       if (size > limit) {
-        reject(new HttpError(413, '请求体过大'));
+        reject(new HttpError(413, 'body_too_large'));
         req.destroy();
       } else chunks.push(c);
     });
@@ -57,7 +60,7 @@ function readJson(req, limit = 64 * 1024) {
         if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error();
         resolve(data);
       } catch {
-        reject(new HttpError(400, 'JSON 格式错误'));
+        reject(new HttpError(400, 'bad_json'));
       }
     });
     req.on('error', reject);

@@ -4,6 +4,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { openDb, transaction } = require('./db');
 const { hashPassword, verifyPassword, signToken, verifyToken, FailureLimiter } = require('./auth');
+const { pickLang, translate } = require('./i18n');
 const { HttpError, Router, readJson, sendJson, serveStatic, SECURITY_HEADERS } = require('./http');
 
 const STATUSES = ['todo', 'in_progress', 'review', 'done'];
@@ -25,14 +26,14 @@ const TICKET_SELECT = `
   LEFT JOIN users a ON a.id = t.assignee_id`;
 
 function str(value, field, { min = 1, max = 200 } = {}) {
-  if (typeof value !== 'string') throw new HttpError(400, `${field} 必须为字符串`);
+  if (typeof value !== 'string') throw new HttpError(400, 'invalid_string', { field });
   const v = value.trim();
-  if (v.length < min || v.length > max) throw new HttpError(400, `${field} 长度需在 ${min}-${max} 之间`);
+  if (v.length < min || v.length > max) throw new HttpError(400, 'invalid_length', { field, min, max });
   return v;
 }
 
 function oneOf(value, field, allowed) {
-  if (!allowed.includes(value)) throw new HttpError(400, `${field} 必须为 ${allowed.join('/')} 之一`);
+  if (!allowed.includes(value)) throw new HttpError(400, 'invalid_choice', { field, allowed: allowed.join('/') });
   return value;
 }
 
@@ -62,27 +63,27 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
     const header = ctx.req.headers.authorization || '';
     const payload = verifyToken(header.replace(/^Bearer\s+/i, ''), secret);
     const user = payload && db.prepare('SELECT * FROM users WHERE id = ?').get(payload.sub);
-    if (!user) throw new HttpError(401, '未登录或令牌已失效');
+    if (!user) throw new HttpError(401, 'unauthorized');
     ctx.user = user; // 角色每次从数据库读取，降权立即生效
   }
   function requireAdmin(ctx) {
-    if (ctx.user.role !== 'admin') throw new HttpError(403, '需要管理员权限');
+    if (ctx.user.role !== 'admin') throw new HttpError(403, 'admin_required');
   }
   function assertUserExists(id) {
     if (!Number.isInteger(id) || !db.prepare('SELECT 1 FROM users WHERE id = ?').get(id)) {
-      throw new HttpError(400, '指派的用户不存在');
+      throw new HttpError(400, 'assignee_missing');
     }
   }
 
   // ---- 认证 ----
   router.add('POST', '/api/auth/register', (ctx) => {
     const email = str(ctx.body.email, 'email', { max: 120 }).toLowerCase();
-    if (!EMAIL_RE.test(email)) throw new HttpError(400, 'email 格式不正确');
+    if (!EMAIL_RE.test(email)) throw new HttpError(400, 'invalid_email');
     const name = str(ctx.body.name, 'name', { max: 60 });
     const password = str(ctx.body.password, 'password', { min: 8, max: 128 });
     const user = transaction(db, () => {
       if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
-        throw new HttpError(409, '该邮箱已注册');
+        throw new HttpError(409, 'email_taken');
       }
       // 首个注册用户自动成为管理员
       const first = db.prepare('SELECT COUNT(*) AS n FROM users').get().n === 0;
@@ -98,12 +99,12 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
     const email = str(ctx.body.email, 'email', { max: 120 }).toLowerCase();
     const password = str(ctx.body.password, 'password', { max: 128 });
     const key = `${ctx.req.socket.remoteAddress}|${email}`;
-    if (limiter.blocked(key)) throw new HttpError(429, '失败次数过多，请稍后再试');
+    if (limiter.blocked(key)) throw new HttpError(429, 'too_many_attempts');
     const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
     if (!user || !verifyPassword(password, user.password_hash)) {
       limiter.fail(key);
       audit(user ? user.id : null, 'auth.login_failed', 'user', user ? user.id : null);
-      throw new HttpError(401, '邮箱或密码错误'); // 不区分“用户不存在”与“密码错误”
+      throw new HttpError(401, 'bad_credentials'); // 不区分“用户不存在”与“密码错误”
     }
     limiter.reset(key);
     return [200, { user: publicUser(user), token: signToken({ sub: user.id }, secret) }];
@@ -119,10 +120,10 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
     const role = oneOf(ctx.body.role, 'role', ['admin', 'member']);
     const updated = transaction(db, () => {
       const target = db.prepare('SELECT * FROM users WHERE id = ?').get(ctx.params.id);
-      if (!target) throw new HttpError(404, '用户不存在');
+      if (!target) throw new HttpError(404, 'user_not_found');
       const admins = db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'").get().n;
       if (target.role === 'admin' && role !== 'admin' && admins === 1) {
-        throw new HttpError(409, '不能移除最后一名管理员');
+        throw new HttpError(409, 'last_admin');
       }
       db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, target.id);
       audit(ctx.user.id, 'user.role_change', 'user', target.id, { from: target.role, to: role });
@@ -174,7 +175,7 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
 
   router.add('GET', '/api/tickets/:id', requireAuth, (ctx) => {
     const ticket = getTicket(ctx.params.id);
-    if (!ticket) throw new HttpError(404, '工单不存在');
+    if (!ticket) throw new HttpError(404, 'ticket_not_found');
     const comments = db.prepare(
       `SELECT c.id, c.body, c.created_at, c.author_id, u.name AS author_name
        FROM comments c JOIN users u ON u.id = c.author_id WHERE c.ticket_id = ? ORDER BY c.id`)
@@ -184,13 +185,13 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
 
   router.add('PATCH', '/api/tickets/:id', requireAuth, (ctx) => {
     const b = ctx.body;
-    if (!Number.isInteger(b.version)) throw new HttpError(400, '必须携带 version（乐观锁）');
+    if (!Number.isInteger(b.version)) throw new HttpError(400, 'version_required');
     const ticket = transaction(db, () => {
       const cur = db.prepare('SELECT * FROM tickets WHERE id = ?').get(ctx.params.id);
-      if (!cur) throw new HttpError(404, '工单不存在');
+      if (!cur) throw new HttpError(404, 'ticket_not_found');
       // 乐观并发控制：版本不一致说明他人已修改，返回最新数据让客户端合并
       if (cur.version !== b.version) {
-        throw new HttpError(409, '工单已被他人修改，请刷新后重试', { ticket: getTicket(cur.id) });
+        throw new HttpError(409, 'version_conflict', {}, { ticket: getTicket(cur.id) });
       }
       const next = { ...cur };
       const changes = {};
@@ -207,11 +208,11 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
       if (b.status !== undefined && b.status !== cur.status) {
         oneOf(b.status, 'status', STATUSES);
         if (!TRANSITIONS[cur.status].includes(b.status)) {
-          throw new HttpError(422, `不允许从 ${cur.status} 流转到 ${b.status}`,
+          throw new HttpError(422, 'bad_transition', { from: cur.status, to: b.status },
             { allowed: TRANSITIONS[cur.status] });
         }
         if (cur.status === 'done' && ctx.user.role !== 'admin') {
-          throw new HttpError(403, '只有管理员可以重新打开已完成的工单');
+          throw new HttpError(403, 'reopen_forbidden');
         }
         set('status', b.status);
       }
@@ -232,9 +233,9 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
   router.add('DELETE', '/api/tickets/:id', requireAuth, (ctx) => {
     transaction(db, () => {
       const cur = db.prepare('SELECT * FROM tickets WHERE id = ?').get(ctx.params.id);
-      if (!cur) throw new HttpError(404, '工单不存在');
+      if (!cur) throw new HttpError(404, 'ticket_not_found');
       if (ctx.user.role !== 'admin' && cur.reporter_id !== ctx.user.id) {
-        throw new HttpError(403, '只有管理员或创建人可以删除工单');
+        throw new HttpError(403, 'delete_forbidden');
       }
       db.prepare('DELETE FROM tickets WHERE id = ?').run(cur.id);
       audit(ctx.user.id, 'ticket.delete', 'ticket', cur.id, { title: cur.title });
@@ -246,7 +247,7 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
   router.add('POST', '/api/tickets/:id/comments', requireAuth, (ctx) => {
     const body = str(ctx.body.body, 'body', { max: 2000 });
     if (!db.prepare('SELECT 1 FROM tickets WHERE id = ?').get(ctx.params.id)) {
-      throw new HttpError(404, '工单不存在');
+      throw new HttpError(404, 'ticket_not_found');
     }
     const row = db.prepare('INSERT INTO comments (ticket_id, author_id, body) VALUES (?,?,?) RETURNING *')
       .get(ctx.params.id, ctx.user.id, body);
@@ -297,11 +298,11 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
     try {
       if (!url.pathname.startsWith('/api/')) {
         if (req.method === 'GET' && serveStatic(publicDir, url.pathname, res)) return;
-        throw new HttpError(404, '未找到');
+        throw new HttpError(404, 'not_found');
       }
       const match = router.match(req.method, url.pathname);
-      if (!match) throw new HttpError(404, '接口不存在');
-      if (match.methodNotAllowed) throw new HttpError(405, '方法不允许');
+      if (!match) throw new HttpError(404, 'no_route');
+      if (match.methodNotAllowed) throw new HttpError(405, 'method_not_allowed');
       const ctx = { req, res, params: match.params, query: url.searchParams, body: await readJson(req) };
       let result;
       for (const handler of match.handlers) result = handler(ctx);
@@ -310,9 +311,13 @@ function createApp({ dbPath = ':memory:', secret = crypto.randomBytes(32).toStri
       if (status === 204) { res.writeHead(204, SECURITY_HEADERS); res.end(); } else sendJson(res, status, data);
     } catch (err) {
       if (res.headersSent) return res.end();
-      if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message, ...err.extra });
+      const lang = pickLang(req.headers['accept-language']);
+      if (err instanceof HttpError) {
+        return sendJson(res, err.status,
+          { error: translate(lang, err.code, err.params), code: err.code, ...err.extra });
+      }
       console.error(err);
-      sendJson(res, 500, { error: '服务器内部错误' }); // 不向客户端泄露内部细节
+      sendJson(res, 500, { error: translate(lang, 'internal'), code: 'internal' }); // 不向客户端泄露内部细节
     }
   });
   server.on('close', () => {

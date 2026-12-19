@@ -104,3 +104,26 @@ def test_cli(capsys):
     assert main(["show", "nope"]) == 1
     assert main(["review", "attention in machine translation", "--offline"]) == 0
     assert "[bahdanau]" in capsys.readouterr().out
+
+
+def test_three_languages(capsys, monkeypatch):
+    from paperlens import i18n
+
+    for key, values in i18n.MESSAGES.items():
+        assert len(values) == 3 and all(values), key
+    expected = {"zh": ("参考文献", "未找到论文"), "ja": ("オフライン抽出モード", "論文が見つかりません"),
+                "en": ("References", "paper not found")}
+    try:
+        for lang, (label, error) in expected.items():
+            assert main(["ask", "--offline", "--lang", lang, "How does dropout prevent overfitting?"]) == 0
+            assert label in capsys.readouterr().out
+            assert main(["--lang", lang, "show", "nope"]) == 1
+            assert error in capsys.readouterr().err
+        # 回答语言跟随所选语言
+        prompts = []
+        monkeypatch.setattr(qa, "_generate", lambda s, u: (prompts.append(s), ("ok", ""))[1])
+        i18n.set_lang("ja")
+        qa.answer(Index(load_corpus()), "dropout")
+        assert "Reply in Japanese." in prompts[0] and "{language}" not in prompts[0]
+    finally:
+        i18n.set_lang("zh")

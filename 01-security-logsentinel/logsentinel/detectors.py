@@ -7,6 +7,7 @@ from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from .i18n import t
 from .parser import LogEntry
 from .rules import SEVERITY_SCORE, match_rules
 
@@ -155,32 +156,32 @@ def analyze(entries, config: Config | None = None) -> AnalysisResult:
             failed_logins[e.ip] += 1
             n = brute.add(e.ip, e.time)
             if n:
-                raise_alert(Alert("behavior", "BRUTE-001", "登录暴力破解", "bruteforce", "high",
-                                  e.ip, e.time, f"{n} 次登录失败 / {cfg.brute_window}", e.line_no, n))
+                raise_alert(Alert("behavior", "BRUTE-001", t("BRUTE-001"), "bruteforce", "high",
+                                  e.ip, e.time, t("BRUTE-001.ev", n=n, window=cfg.brute_window), e.line_no, n))
         elif is_login and e.status in (200, 302) and failed_logins[e.ip] >= cfg.brute_threshold:
-            raise_alert(Alert("behavior", "BRUTE-002", "爆破后登录成功（疑似账号被攻陷）",
+            raise_alert(Alert("behavior", "BRUTE-002", t("BRUTE-002"),
                               "bruteforce", "critical", e.ip, e.time,
-                              f"此前 {failed_logins[e.ip]} 次失败后成功: {e.path}", e.line_no))
+                              t("BRUTE-002.ev", n=failed_logins[e.ip], path=e.path), e.line_no))
             failed_logins[e.ip] = 0
 
         # 3) 目录枚举：短时间内大量不同的 404 路径
         if e.status == 404:
             n = scan.add(e.ip, e.time, e.path)
             if n:
-                raise_alert(Alert("behavior", "ENUM-001", "目录/文件枚举扫描", "scanner", "medium",
-                                  e.ip, e.time, f"{n} 个不同 404 路径 / {cfg.scan_window}", e.line_no, n))
+                raise_alert(Alert("behavior", "ENUM-001", t("ENUM-001"), "scanner", "medium",
+                                  e.ip, e.time, t("ENUM-001.ev", n=n, window=cfg.scan_window), e.line_no, n))
 
         # 4) 请求洪泛
         n = flood.add(e.ip, e.time)
         if n:
-            raise_alert(Alert("behavior", "FLOOD-001", "请求洪泛（疑似 DoS/爬取）", "flood", "medium",
-                              e.ip, e.time, f"{n} 次请求 / {cfg.flood_window}", e.line_no, n))
+            raise_alert(Alert("behavior", "FLOOD-001", t("FLOOD-001"), "flood", "medium",
+                              e.ip, e.time, t("FLOOD-001.ev", n=n, window=cfg.flood_window), e.line_no, n))
 
         # 5) 高熵超长参数：常见于编码载荷、数据外带
         query = e.target.partition("?")[2]
         if len(query) > 200 and shannon_entropy(query) > 5.2:
-            raise_alert(Alert("behavior", "ENTROPY-001", "高熵超长查询参数", "anomaly", "low",
-                              e.ip, e.time, f"长度 {len(query)}, 熵 {shannon_entropy(query):.2f}", e.line_no))
+            raise_alert(Alert("behavior", "ENTROPY-001", t("ENTROPY-001"), "anomaly", "low",
+                              e.ip, e.time, t("ENTROPY-001.ev", length=len(query), entropy=f"{shannon_entropy(query):.2f}"), e.line_no))
 
     _volume_outliers(res, cfg, raise_alert)
     _score(res)
@@ -202,8 +203,8 @@ def _volume_outliers(res: AnalysisResult, cfg: Config, raise_alert) -> None:
     for ip, info in res.per_ip.items():
         z = 0.6745 * (info["requests"] - med) / mad
         if z >= cfg.zscore_threshold and info["requests"] >= 50:
-            raise_alert(Alert("behavior", "ANOM-001", "请求量统计离群", "anomaly", "low",
-                              ip, res.end, f"{info['requests']} 次请求, 稳健 z={z:.1f} (中位数 {med:g})"))
+            raise_alert(Alert("behavior", "ANOM-001", t("ANOM-001"), "anomaly", "low",
+                              ip, res.end, t("ANOM-001.ev", n=info["requests"], z=f"{z:.1f}", median=f"{med:g}")))
 
 
 def _score(res: AnalysisResult) -> None:

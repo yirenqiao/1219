@@ -154,3 +154,19 @@ test('输入与静态文件防护', async () => {
   assert.equal(home.status, 200);
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
 });
+
+test('错误信息按 Accept-Language 返回中/日/英', async () => {
+  const { MESSAGES, pickLang } = require('../src/i18n');
+  for (const [code, texts] of Object.entries(MESSAGES)) assert.equal(texts.filter(Boolean).length, 3, code);
+  assert.equal(pickLang('ja-JP,ja;q=0.9,en;q=0.8'), 'ja');
+  assert.equal(pickLang('fr-FR, en;q=0.5'), 'en');
+  assert.equal(pickLang(undefined), 'zh');
+  const ask = async (lang) => (await (await fetch(base + '/api/tickets/9999',
+    { headers: { Authorization: `Bearer ${admin.token}`, ...(lang ? { 'Accept-Language': lang } : {}) } })).json());
+  assert.deepEqual(await ask('zh-CN'), { error: '工单不存在', code: 'ticket_not_found' });
+  assert.deepEqual(await ask('ja'), { error: 'チケットが存在しません', code: 'ticket_not_found' });
+  assert.deepEqual(await ask('en-US'), { error: 'Ticket not found', code: 'ticket_not_found' });
+  const res = await fetch(base + '/api/tickets', { method: 'POST', body: JSON.stringify({ title: '' }),
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': 'en', Authorization: `Bearer ${admin.token}` } });
+  assert.equal((await res.json()).error, 'title must be 1-140 characters long');
+});

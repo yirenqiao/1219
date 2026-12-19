@@ -5,6 +5,7 @@ import html
 import json
 
 from .detectors import AnalysisResult
+from .i18n import get_lang, t
 
 _COLORS = {"critical": "#c0392b", "high": "#e67e22", "medium": "#d4ac0d", "low": "#2980b9", "none": "#7f8c8d"}
 
@@ -34,13 +35,13 @@ def render_html(res: AnalysisResult) -> str:
     s = res.summary()
     esc = html.escape
     cards = "".join(
-        f'<div class="card">{label}<b>{value}</b></div>'
-        for label, value in [("请求总数", s["total_requests"]), ("独立 IP", s["unique_ips"]),
-                             ("告警总数", s["alerts_total"]),
-                             ("高危 IP", sum(1 for o in s["top_offenders"] if o["level"] in ("high", "critical")))])
+        f'<div class="card">{esc(label)}<b>{value}</b></div>'
+        for label, value in [(t("report.requests"), s["total_requests"]), (t("report.ips"), s["unique_ips"]),
+                             (t("report.alerts"), s["alerts_total"]),
+                             (t("report.high_ips"), sum(1 for o in s["top_offenders"] if o["level"] in ("high", "critical")))])
     peak = max((b["requests"] for b in res.timeline.values()), default=1)
     bars = "".join(
-        f'<div class="bar" title="{esc(k)}: {b["requests"]} 请求, {b["alerts"]} 告警" '
+        f'<div class="bar" title="{esc(k)}: {esc(t("report.timeline_tip", requests=b["requests"], alerts=b["alerts"]))}" '
         f'style="height:{max(2, b["requests"] * 100 // peak)}%">'
         f'<i style="height:{min(100, b["alerts"] * 100 // max(1, b["requests"]))}%"></i></div>'
         for k, b in sorted(res.timeline.items()))
@@ -54,15 +55,19 @@ def render_html(res: AnalysisResult) -> str:
         f'<td>{esc(a.rule_id)}</td><td>{esc(a.name)}</td><td><code>{esc(a.ip)}</code></td>'
         f'<td><code>{esc(a.evidence)}</code></td></tr>'
         for a in res.alerts[:500])
-    return f"""<!doctype html><html lang="zh"><head><meta charset="utf-8">
-<title>LogSentinel 威胁分析报告</title><style>{_CSS}</style></head><body><main>
-<h1>LogSentinel 威胁分析报告</h1>
-<p>时间范围：{esc(str(s["time_range"][0]))} — {esc(str(s["time_range"][1]))}</p>
+    def head(*keys):
+        return "<tr>" + "".join(f"<th>{esc(t(k))}</th>" for k in keys) + "</tr>"
+
+    lang = {"zh": "zh", "ja": "ja", "en": "en"}[get_lang()]
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
+<title>{esc(t("report.title"))}</title><style>{_CSS}</style></head><body><main>
+<h1>{esc(t("report.title"))}</h1>
+<p>{esc(t("report.range"))}: {esc(str(s["time_range"][0]))} — {esc(str(s["time_range"][1]))}</p>
 <div class="cards">{cards}</div>
-<h2>流量时间线（每分钟；红色为告警占比）</h2><div class="bars">{bars}</div>
-<h2>高风险来源</h2><table><tr><th>IP</th><th>等级</th><th>风险分</th><th>请求</th><th>告警</th><th>攻击类别</th></tr>{offenders}</table>
-<h2>告警类别分布</h2><table><tr><th>类别</th><th>数量</th></tr>{cats}</table>
-<h2>告警明细（前 500 条）</h2><table><tr><th>时间</th><th>级别</th><th>规则</th><th>名称</th><th>来源</th><th>证据</th></tr>{alerts}</table>
+<h2>{esc(t("report.timeline"))}</h2><div class="bars">{bars}</div>
+<h2>{esc(t("report.offenders"))}</h2><table>{head("col.ip", "col.level", "col.risk", "col.requests", "col.alerts", "col.categories")}{offenders}</table>
+<h2>{esc(t("report.categories"))}</h2><table>{head("col.category", "col.count")}{cats}</table>
+<h2>{esc(t("report.details"))}</h2><table>{head("col.time", "col.severity", "col.rule", "col.name", "col.source", "col.evidence")}{alerts}</table>
 </main></body></html>"""
 
 
