@@ -1,12 +1,12 @@
 # 计算机能力展示项目集
 
-按计算机行业的不同工种各做一个可运行的完整项目。三个项目都**零第三方运行时依赖**，克隆后即可运行和测试。
+按计算机行业的不同工种各做一个可运行的完整项目。三个项目都**零第三方运行时依赖**，克隆后即可运行和测试，并且都支持**中文 / 日本語 / English** 三种界面语言。
 
-| # | 方向 | 项目 | 技术栈 | 看点 |
-|---|------|------|--------|------|
-| 01 | 网络安全 | [LogSentinel](01-security-logsentinel/) — Web 日志入侵检测引擎 | Python 标准库 | 攻击签名规则、多重编码绕过对抗、暴力破解/扫描/洪泛的滑动窗口行为检测、风险评分、HTML 报告 |
-| 02 | 全栈 / 企业内部系统 | [TeamDesk](02-fullstack-teamdesk/) — 工单看板协作系统 | Node.js 内置模块 + SQLite + 原生 JS | REST API、手写 JWT 与 scrypt、RBAC、状态机、乐观锁、审计日志、SSE 实时同步、拖拽看板 |
-| 03 | AI 应用 / 论文研究 | [PaperLens](03-ai-paperlens/) — 论文检索与问答助手 | Python 标准库（可选 Claude API） | 从零实现 BM25 / TF-IDF / RRF 混合检索、PageRank、TextRank、K-Means、检索评测、RAG 问答 |
+| # | 方向 | 项目 | 技术栈 | 主要功能 |
+|---|------|------|--------|----------|
+| 01 | 网络安全 | [LogSentinel](01-security-logsentinel/) — Web 日志入侵检测引擎 | Python 标准库 | 21 条攻击特征规则 + 7 条行为检测、多种日志格式与压缩文件、白名单、自定义规则、实时监控、HTML / JSON / CSV 报告与封禁列表 |
+| 02 | 全栈 / 企业内部系统 | [TeamDesk](02-fullstack-teamdesk/) — 工单看板协作系统 | Node.js 内置模块 + SQLite + 原生 JS | 看板与实时同步、账号与用户管理、权限、状态机、乐观锁、截止日期、操作历史、审计日志、CSV 导出、Docker 部署 |
+| 03 | AI 应用 / 论文研究 | [PaperLens](03-ai-paperlens/) — 论文检索与问答助手 | Python 标准库（可选 Claude API） | 自建论文库（BibTeX 导入导出）、中日英文检索、影响力排序、摘要、主题聚类、多轮问答、本地网页界面 |
 
 ## 快速运行
 
@@ -15,16 +15,29 @@
 cd 01-security-logsentinel && python -m logsentinel demo --html report.html
 
 # 02 全栈：写入演示数据并启动（Node >= 22.13），浏览器打开 http://localhost:3000
+#    账号 admin@demo.local / demo-pass-1234
 cd 02-fullstack-teamdesk && npm run seed && npm start
 
-# 03 AI：检索评测与离线问答
-cd 03-ai-paperlens && python -m paperlens eval && python -m paperlens ask --offline "How does dropout prevent overfitting?"
+# 03 AI：打开本地网页界面，或直接用命令行
+cd 03-ai-paperlens && python -m paperlens serve
+cd 03-ai-paperlens && python -m paperlens ask --offline "How does dropout prevent overfitting?"
 ```
+
+## 语言选择
+
+| 项目 | 切换方式 |
+|------|----------|
+| LogSentinel | `--lang zh\|ja\|en`，或环境变量 `LOGSENTINEL_LANG` |
+| TeamDesk | 页面上的语言下拉框（会记住选择）；演示数据用 `TEAMDESK_LANG=ja npm run seed` |
+| PaperLens | `--lang zh\|ja\|en`，或环境变量 `PAPERLENS_LANG`；网页界面右上角下拉框 |
 
 ## 测试
 
 ```bash
-(cd 01-security-logsentinel && python -m pytest -q)   # 8 项
-(cd 02-fullstack-teamdesk && npm test)                # 13 项
-(cd 03-ai-paperlens && python -m pytest -q)           # 13 项
+(cd 01-security-logsentinel && python -m pytest -q)   # 442 项
+(cd 02-fullstack-teamdesk && npm test)                # 41 项接口测试
+(cd 02-fullstack-teamdesk && npm run test:e2e)        # 18 项浏览器端到端测试（需要 Playwright，没有则自动跳过）
+(cd 03-ai-paperlens && python -m pytest -q)           # 105 项
 ```
+
+各项目的完整命令、配置项和已知局限见各自目录下的 README。

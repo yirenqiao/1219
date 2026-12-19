@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "logsentinel"
+description = "Web access log intrusion detection CLI (Chinese / Japanese / English)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["security", "intrusion-detection", "access-log", "nginx", "apache"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Logging",
+]
+dependencies = []
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+logsentinel = "logsentinel.cli:main"
+
+[tool.setuptools]
+packages = ["logsentinel"]
+
+[tool.setuptools.dynamic]
+version = { attr = "logsentinel.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
