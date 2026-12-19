@@ -63,4 +63,8 @@ const addTicket = db.prepare(
   ['done', 'low', 3, 2], ['todo', 'high', 1, null], ['todo', 'low', 3, null],
 ].forEach((meta, i) => addTicket.run(...DATA.tickets[i], ...meta));
 db.exec("UPDATE tickets SET closed_at = datetime('now') WHERE status = 'done'");
+// 截止日期：一张即将到期、一张已逾期、一张较远，便于直接看到逾期高亮
+db.exec(`UPDATE tickets SET due_date = date('now', '+2 day') WHERE id = 1;
+         UPDATE tickets SET due_date = date('now', '-1 day') WHERE id = 3;
+         UPDATE tickets SET due_date = date('now', '+14 day') WHERE id = 5;`);
 console.log(`${DATA.done}admin@demo.local / demo-pass-1234`);

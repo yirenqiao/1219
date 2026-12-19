@@ -1,7 +1,15 @@
 'use strict';
 const { DatabaseSync } = require('node:sqlite');
 
-const SCHEMA = `
+/**
+ * 数据库迁移：数组下标 + 1 即目标 `PRAGMA user_version`。
+ * 只允许在末尾追加，已发布的迁移不得修改。
+ * 第 1 版全部使用 IF NOT EXISTS：引入版本号之前创建的数据库 user_version 为 0，
+ * 重新执行第 1 版不会改动已有的表，随后正常升级到后续版本。
+ */
+const MIGRATIONS = [
+  // v1：初始结构
+  `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
@@ -41,12 +49,45 @@ CREATE TABLE IF NOT EXISTS audit_log (
   detail TEXT NOT NULL DEFAULT '{}',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-`;
+`,
+  // v2：账号停用、令牌版本（改密后旧令牌失效）、工单截止日期、常用查询索引
+  `
+ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1));
+ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE tickets ADD COLUMN due_date TEXT;
+CREATE INDEX IF NOT EXISTS idx_comments_ticket ON comments(ticket_id);
+CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_log(entity, entity_id);
+`,
+];
+
+const SCHEMA_VERSION = MIGRATIONS.length;
+
+/** 把数据库升级到最新结构；每一版在独立事务中执行，失败则回滚并保持原版本。 */
+function migrate(db) {
+  const current = db.prepare('PRAGMA user_version').get().user_version;
+  if (current > SCHEMA_VERSION) {
+    throw new Error(`数据库结构版本 ${current} 高于当前程序支持的 ${SCHEMA_VERSION}，请升级程序`);
+  }
+  for (let v = current; v < SCHEMA_VERSION; v++) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      db.exec(MIGRATIONS[v]);
+      db.exec(`PRAGMA user_version = ${v + 1}`);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+}
 
 function openDb(path = ':memory:') {
   const db = new DatabaseSync(path);
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
-  db.exec(SCHEMA);
+  // busy_timeout：其他进程（如备份、seed 脚本）短暂持锁时等待而不是立即报错
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
+  // SQLite 自带的 lower()/LIKE 只对 ASCII 不区分大小写，这里注册一个支持 Unicode 的版本供搜索使用
+  db.function('ulower', { deterministic: true }, (s) => (s == null ? null : String(s).toLowerCase()));
+  migrate(db);
   return db;
 }
 
@@ -63,4 +104,4 @@ function transaction(db, fn) {
   }
 }
 
-module.exports = { openDb, transaction };
+module.exports = { openDb, transaction, migrate, MIGRATIONS, SCHEMA_VERSION };

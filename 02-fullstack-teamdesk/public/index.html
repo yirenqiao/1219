@@ -7,39 +7,50 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <div id="offline" class="banner hidden" role="alert" data-i18n="error.offline_banner"></div>
+
   <section id="login" class="login hidden">
     <form id="login-form" class="panel">
       <h1>TeamDesk</h1>
       <p class="muted" data-i18n="app.tagline"></p>
       <label><span data-i18n="lang.label"></span> <select class="lang-select"></select></label>
-      <label><span data-i18n="login.email"></span> <input name="email" type="email" required autocomplete="username"></label>
-      <label class="register-only hidden"><span data-i18n="login.name"></span> <input name="name" maxlength="60"></label>
-      <label><span data-i18n="login.password"></span> <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
-      <p id="login-error" class="error"></p>
+      <label><span data-i18n="login.email"></span> <input name="email" type="email" required maxlength="120" autocomplete="username"></label>
+      <label class="register-only hidden"><span data-i18n="login.name"></span> <input name="name" maxlength="60" autocomplete="name"></label>
+      <label><span data-i18n="login.password"></span> <input name="password" type="password" required maxlength="128" autocomplete="current-password"></label>
+      <p id="login-error" class="error" role="alert"></p>
       <button type="submit" id="login-submit"></button>
       <button type="button" id="toggle-mode" class="link"></button>
+      <p id="signup-closed" class="muted hidden" data-i18n="login.signup_closed"></p>
     </form>
   </section>
 
   <div id="app" class="hidden">
     <header>
       <strong>TeamDesk</strong>
-      <input id="search" type="search" data-i18n-placeholder="header.search">
-      <select id="filter-assignee"></select>
-      <span class="spacer"></span>
       <span id="live" class="dot" data-i18n-title="header.live"></span>
-      <span id="whoami" class="muted"></span>
-      <select class="lang-select" data-i18n-title="lang.label"></select>
+      <span class="spacer"></span>
+      <button id="btn-account" data-i18n-title="header.account"></button>
+      <select class="lang-select" data-i18n-title="lang.label" data-i18n-aria-label="lang.label"></select>
+      <button id="btn-users" class="hidden" data-i18n="header.users"></button>
       <button id="btn-audit" class="hidden" data-i18n="header.audit"></button>
-      <button id="btn-new" class="primary" data-i18n="header.new"></button>
       <button id="btn-logout" data-i18n="header.logout"></button>
     </header>
+    <div class="toolbar">
+      <input id="search" type="search" data-i18n-placeholder="header.search" data-i18n-aria-label="header.search">
+      <select id="filter-assignee" data-i18n-aria-label="header.filter_assignee"></select>
+      <select id="filter-priority" data-i18n-aria-label="header.filter_priority"></select>
+      <label class="check"><input id="filter-mine" type="checkbox"> <span data-i18n="header.mine"></span></label>
+      <span class="spacer"></span>
+      <button id="btn-export" data-i18n="header.export"></button>
+      <button id="btn-new" class="primary" data-i18n="header.new"></button>
+    </div>
     <section id="stats" class="stats"></section>
+    <div id="board-note" class="note hidden"></div>
     <main id="board" class="board"></main>
   </div>
 
   <dialog id="dialog"><div id="dialog-body"></div></dialog>
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
   <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>

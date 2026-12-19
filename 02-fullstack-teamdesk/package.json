@@ -1,13 +1,14 @@
 {
   "name": "teamdesk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "企业内部工单与看板协作系统（零依赖全栈）",
   "private": true,
   "type": "commonjs",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server.js",
     "seed": "node --disable-warning=ExperimentalWarning src/seed.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.js"
+    "test": "node --disable-warning=ExperimentalWarning --test test/api.test.js test/hardening.test.js",
+    "test:e2e": "node --disable-warning=ExperimentalWarning --test test/e2e.test.js"
   }
 }
