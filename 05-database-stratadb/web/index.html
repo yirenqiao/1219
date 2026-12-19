@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>StrataDB</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<noscript>StrataDB admin needs JavaScript. / 管理界面需要启用 JavaScript。/ 管理画面には JavaScript が必要です。</noscript>
+
+<main id="login" class="login" hidden>
+  <form id="login-form" class="card login-card" autocomplete="off">
+    <h1 class="brand">StrataDB</h1>
+    <p class="muted" data-i18n="login.intro"></p>
+    <label class="field"><span data-i18n="login.token"></span>
+      <input id="login-token" type="password" autocomplete="current-password" required spellcheck="false">
+    </label>
+    <label class="check"><input id="login-remember" type="checkbox"> <span data-i18n="login.remember"></span></label>
+    <p id="login-error" class="error" role="alert" hidden></p>
+    <div class="row">
+      <button id="login-submit" type="submit" class="primary" data-i18n="login.submit"></button>
+      <label class="lang"><span class="sr" data-i18n="common.language"></span>
+        <select id="lang-login" class="lang-select"></select>
+      </label>
+    </div>
+    <p class="muted small" data-i18n="login.hint"></p>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <span class="brand">StrataDB</span>
+    <span id="status-pill" class="pill" role="status"></span>
+    <span id="conn-warning" class="pill warn" role="alert" hidden></span>
+    <span class="grow"></span>
+    <label class="lang"><span class="sr" data-i18n="common.language"></span>
+      <select id="lang-app" class="lang-select"></select>
+    </label>
+    <button id="logout" type="button" data-i18n="common.logout"></button>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="StrataDB">
+    <button type="button" role="tab" class="tab" data-tab="dashboard" data-i18n="nav.dashboard"></button>
+    <button type="button" role="tab" class="tab" data-tab="keys" data-i18n="nav.keys"></button>
+    <button type="button" role="tab" class="tab" data-tab="console" data-i18n="nav.console"></button>
+    <button type="button" role="tab" class="tab" data-tab="slowlog" data-i18n="nav.slowlog"></button>
+    <button type="button" role="tab" class="tab" data-tab="backups" data-i18n="nav.backups"></button>
+  </nav>
+
+  <section id="tab-dashboard" class="panel" role="tabpanel" hidden>
+    <div id="storage-alert" class="alert" role="alert" hidden></div>
+    <div id="tiles" class="tiles"></div>
+    <div class="grid2">
+      <figure class="card chart-card">
+        <figcaption><span data-i18n="dash.chart_ops"></span> <span id="chart-ops-now" class="muted"></span></figcaption>
+        <div id="chart-ops" class="chart"></div>
+      </figure>
+      <figure class="card chart-card">
+        <figcaption><span data-i18n="dash.chart_p99"></span> <span id="chart-p99-now" class="muted"></span></figcaption>
+        <div id="chart-p99" class="chart"></div>
+      </figure>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="dash.levels"></h2>
+        <p class="muted small" data-i18n="dash.levels_hint"></p>
+        <div class="scroll"><table id="levels" class="table"></table></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="dash.compaction"></h2>
+        <dl id="compaction" class="kv"></dl>
+        <h2 data-i18n="dash.memory"></h2>
+        <dl id="memory" class="kv"></dl>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="dash.latency"></h2>
+        <div class="scroll"><table id="latency" class="table"></table></div>
+        <h2 data-i18n="dash.commands"></h2>
+        <div class="scroll"><table id="commands" class="table"></table></div>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="dash.clients"></span> <span id="clients-count" class="muted"></span></h2>
+        <div class="scroll"><table id="clients" class="table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-keys" class="panel" role="tabpanel" hidden>
+    <form id="keys-form" class="toolbar">
+      <label class="field grow"><span data-i18n="keys.prefix"></span>
+        <input id="keys-prefix" type="text" spellcheck="false" autocomplete="off">
+      </label>
+      <button type="submit" class="primary" data-i18n="keys.search"></button>
+      <button id="keys-new" type="button" data-i18n="keys.new"></button>
+    </form>
+    <p id="keys-error" class="error" role="alert" hidden></p>
+    <p id="keys-ok" class="ok" role="status" hidden></p>
+    <div class="split">
+      <div class="card">
+        <div class="scroll"><table id="keys-table" class="table keys-table"></table></div>
+        <p id="keys-empty" class="muted" hidden data-i18n="keys.empty"></p>
+        <div class="row">
+          <button id="keys-first" type="button" data-i18n="keys.first_page"></button>
+          <button id="keys-next" type="button" data-i18n="keys.next_page"></button>
+          <span id="keys-count" class="muted small"></span>
+        </div>
+      </div>
+      <form id="key-editor" class="card editor" hidden>
+        <h2 id="editor-title"></h2>
+        <label class="field"><span data-i18n="keys.key"></span>
+          <input id="editor-key" type="text" spellcheck="false" autocomplete="off">
+        </label>
+        <p id="editor-meta" class="muted small"></p>
+        <div class="row">
+          <label class="field"><span data-i18n="keys.view_as"></span>
+            <select id="editor-mode">
+              <option value="text" data-i18n="keys.mode_text"></option>
+              <option value="hex" data-i18n="keys.mode_hex"></option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="keys.ttl"></span>
+            <input id="editor-ttl" type="text" inputmode="numeric" autocomplete="off">
+          </label>
+        </div>
+        <label class="field"><span data-i18n="keys.value"></span>
+          <textarea id="editor-value" rows="10" spellcheck="false"></textarea>
+        </label>
+        <p id="editor-note" class="muted small" hidden></p>
+        <p id="editor-error" class="error" role="alert" hidden></p>
+        <p id="editor-ok" class="ok" role="status" hidden></p>
+        <div class="row">
+          <button id="editor-save" type="submit" class="primary" data-i18n="common.save"></button>
+          <button id="editor-delete" type="button" class="danger" data-i18n="common.delete"></button>
+          <button id="editor-close" type="button" data-i18n="common.close"></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-console" class="panel" role="tabpanel" hidden>
+    <div class="card">
+      <p class="muted small" data-i18n="console.hint"></p>
+      <div id="console-out" class="console" tabindex="0" aria-live="polite"></div>
+      <form id="console-form" class="toolbar">
+        <label class="field grow"><span class="sr" data-i18n="console.command"></span>
+          <input id="console-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+        </label>
+        <button type="submit" class="primary" data-i18n="console.run"></button>
+        <button id="console-clear" type="button" data-i18n="console.clear"></button>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-slowlog" class="panel" role="tabpanel" hidden>
+    <div class="card">
+      <div class="row">
+        <p id="slowlog-info" class="muted grow"></p>
+        <button id="slowlog-refresh" type="button" data-i18n="common.refresh"></button>
+        <button id="slowlog-reset" type="button" class="danger" data-i18n="slowlog.reset"></button>
+      </div>
+      <div class="scroll"><table id="slowlog-table" class="table"></table></div>
+      <p id="slowlog-empty" class="muted" hidden data-i18n="slowlog.empty"></p>
+    </div>
+  </section>
+
+  <section id="tab-backups" class="panel" role="tabpanel" hidden>
+    <div class="card">
+      <h2 data-i18n="backup.title"></h2>
+      <p class="muted small" data-i18n="backup.hint"></p>
+      <form id="backup-form" class="toolbar">
+        <label class="field grow"><span data-i18n="backup.name"></span>
+          <input id="backup-name" type="text" spellcheck="false" autocomplete="off" maxlength="64">
+        </label>
+        <button id="backup-create" type="submit" class="primary" data-i18n="backup.create"></button>
+      </form>
+      <p id="backup-error" class="error" role="alert" hidden></p>
+      <p id="backup-ok" class="ok" role="status" hidden></p>
+      <div class="scroll"><table id="backup-table" class="table"></table></div>
+      <p id="backup-empty" class="muted" hidden data-i18n="backup.empty"></p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="maint.title"></h2>
+      <p class="muted small" data-i18n="maint.hint"></p>
+      <div class="row">
+        <button id="maint-compact" type="button" data-i18n="maint.compact"></button>
+        <button id="maint-verify" type="button" data-i18n="maint.verify"></button>
+        <button id="maint-flush" type="button" data-i18n="maint.flush"></button>
+      </div>
+      <p id="maint-result" class="muted" role="status"></p>
+    </div>
+  </section>
+</div>
+
+<dialog id="confirm">
+  <form method="dialog" class="confirm">
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button id="confirm-yes" value="yes" class="danger"></button>
+      <button id="confirm-no" value="no" data-i18n="common.cancel"></button>
+    </div>
+  </form>
+</dialog>
+<div id="chart-tip" class="tip" hidden></div>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

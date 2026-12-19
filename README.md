@@ -8,6 +8,7 @@
 | 02 | 全栈 / 企业内部系统 | [TeamDesk](02-fullstack-teamdesk/) — 工单看板协作系统 | Node.js 内置模块 + SQLite + 原生 JS | 看板与实时同步、账号与用户管理、权限、状态机、乐观锁、截止日期、操作历史、审计日志、CSV 导出、Docker 部署 |
 | 03 | AI 应用 / 论文研究 | [PaperLens](03-ai-paperlens/) — 论文检索与问答助手 | Python 标准库（可选 Claude API） | 自建论文库（BibTeX 导入导出）、中日英文检索、影响力排序、摘要、主题聚类、多轮问答、本地网页界面 |
 | 04 | 平台工程 / DevOps | [FlowForge](04-platform-flowforge/) — 工作流调度与任务编排平台 | Go 标准库（单个可执行文件，内嵌网页界面） | 用 JSON 定义带依赖关系的任务流、cron 定时与手动触发、并行执行、重试与超时、运行历史、任务关系图与实时日志、命令行与 REST API |
+| 05 | 数据库 / 系统编程 | [StrataDB](05-database-stratadb/) — 兼容 Redis 协议的持久化键值数据库 | Rust 标准库（单个可执行文件，内嵌管理界面） | 自己实现的 LSM 树存储引擎（预写日志、崩溃恢复、分层合并、快照）、Redis 字符串类命令与事务、过期时间、在线备份与校验、压测工具、网页管理界面、Prometheus 指标 |
 | 06 | 数据分析 / 商业智能 | [InsightDesk](06-data-insightdesk/) — 自托管数据分析与报表工具 | Python 标准库 + SQLite + 原生 JS | 导入 CSV / JSON / xlsx、数据质量画像、免写代码的图表探索（11 种图表）、只读 SQL 工作台、仪表盘与分享链接、定时报告与告警、用户与权限、备份恢复、命令行 |
 | 07 | 运维 / 可观测性（SRE） | [PulseWatch](07-sre-pulsewatch/) — 可用性监控与告警系统 | Java 21（只用 JDK，单个 jar，内嵌网页界面） | HTTP / TCP / DNS / 心跳监控、自动开关故障事件、告警规则与通知渠道、维护窗口、响应时间图表、公开状态页、用户与权限、API 令牌、Prometheus 指标、命令行 |
 
@@ -28,6 +29,9 @@ cd 03-ai-paperlens && python -m paperlens ask --offline "How does dropout preven
 # 04 平台工程：编译并启动（Go >= 1.24），按终端提示的地址和令牌登录
 cd 04-platform-flowforge && make build && ./flowforge server --workflows examples
 
+# 05 数据库：编译并启动（Rust / cargo），之后可以用任何 Redis 客户端连 6380 端口，管理界面地址和令牌见终端输出
+cd 05-database-stratadb && cargo build --release && ./target/release/stratadb server --dir ./data
+
 # 06 数据分析：启动后打开 http://localhost:8600 ，首次访问创建管理员，再到“数据集”页点“载入示例数据”
 cd 06-data-insightdesk && python -m insightdesk serve
 
@@ -43,6 +47,7 @@ cd 07-sre-pulsewatch && make build && java -jar build/pulsewatch.jar serve --dem
 | TeamDesk | 页面上的语言下拉框（会记住选择）；演示数据用 `TEAMDESK_LANG=ja npm run seed` |
 | PaperLens | `--lang zh\|ja\|en`，或环境变量 `PAPERLENS_LANG`；网页界面右上角下拉框 |
 | FlowForge | `--lang zh\|ja\|en`，或环境变量 `FLOWFORGE_LANG`；网页界面右上角下拉框 |
+| StrataDB | `--lang zh\|ja\|en`，或环境变量 `STRATADB_LANG`；管理界面右上角下拉框（Redis 协议本身的错误信息保持英文，以兼容客户端） |
 | InsightDesk | 网页界面右上角下拉框（会记住选择）；命令行 `--lang zh\|ja\|en`；导出的报告跟随所选语言 |
 | PulseWatch | 网页界面右上角下拉框（会记住选择）；命令行 `--lang zh\|ja\|en` 或环境变量 `PULSEWATCH_LANG`；通知内容和公开状态页同样三语 |
 
@@ -55,6 +60,8 @@ cd 07-sre-pulsewatch && make build && java -jar build/pulsewatch.jar serve --dem
 (cd 03-ai-paperlens && python -m pytest -q)           # 105 项
 (cd 04-platform-flowforge && make test)               # 142 项（含竞态检测）
 (cd 04-platform-flowforge && make e2e)                # 16 项浏览器端到端测试
+(cd 05-database-stratadb && cargo test)               # 150 项（约 3.5 分钟，含崩溃与损坏测试）
+(cd 05-database-stratadb && make e2e)                 # 8 项浏览器端到端测试
 (cd 06-data-insightdesk && python -m pytest -q)       # 956 项
 (cd 06-data-insightdesk && node --test tests/e2e.test.js)  # 13 项浏览器端到端测试
 (cd 07-sre-pulsewatch && make test)                   # 115 项

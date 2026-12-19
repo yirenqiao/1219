@@ -1,0 +1,32 @@
+[package]
+name = "stratadb"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.89"
+description = "StrataDB — 基于 LSM 树的持久化键值数据库，兼容 Redis 协议（仅使用 Rust 标准库）"
+license = "MIT"
+
+[lib]
+name = "stratadb"
+path = "src/lib.rs"
+
+[[bin]]
+name = "stratadb"
+path = "src/main.rs"
+
+# 零第三方依赖：只使用 Rust 标准库
+[dependencies]
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+debug = false
+panic = "unwind"
+
+# 集成测试会启动真正的服务端进程并做压力 / 崩溃测试：开发与测试构建也打开优化，保留调试断言
+[profile.dev]
+opt-level = 2
+
+[profile.test]
+opt-level = 2

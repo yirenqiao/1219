@@ -1,0 +1,40 @@
+# StrataDB 示例配置。格式：键 = 值；# 开头是注释。
+# 启动：stratadb server --config stratadb.conf
+# 任何一项也可以用环境变量 STRATADB_<键的大写，- 换成 _> 或命令行 --<键> <值> 指定。
+# 优先级：命令行 > 环境变量 > 配置文件 > 默认值。
+
+# ── 网络 ──
+bind = 127.0.0.1            # Redis 协议的监听地址。改成非本机地址前必须先设置 requirepass
+port = 6380
+admin-bind = 127.0.0.1      # 管理界面与指标的监听地址
+admin-port = 6381           # 写 off 关闭管理端口
+# allowed-hosts = db.example.com   # 通过域名访问管理界面时，列出允许的域名（逗号分隔）
+
+# ── 安全 ──
+# requirepass = 请换成至少十二个字符的口令   # 也可以用环境变量 STRATADB_REQUIREPASS
+
+# ── 存储 ──
+dir = ./data
+backup-dir = ./backups
+sync = always               # always：每次写入返回前 fsync；everysec / 200ms：定期 fsync；never：交给操作系统
+memtable-size = 16mb
+block-cache-size = 64mb
+block-size = 4kb
+target-file-size = 16mb
+level-base-size = 64mb
+wal-recovery = strict       # strict：日志中间损坏时拒绝启动；salvage：保留损坏点之前的内容后启动
+
+# ── 上限 ──
+maxclients = 1024
+timeout = 0                 # 空闲连接多少秒后断开；0 表示不断开（与 Redis 的默认一致，连接池可以长期持有连接）
+request-timeout = 60        # 一条请求从第一个字节到收全的时限（秒）；防慢速发送，0 表示不限
+write-timeout = 10          # 客户端多少秒不接收应答就断开
+max-value-size = 32mb       # 单个参数（键或值）的上限
+max-request-size = 64mb     # 一条请求、一个事务的上限
+output-buffer-limit = 256mb # 单条应答的上限，超过返回错误
+
+# ── 运维 ──
+slowlog-threshold-ms = 10   # 超过多少毫秒记入慢查询；-1 关闭，0 记录全部
+slowlog-max-len = 128
+shutdown-grace = 10         # 停机时等待进行中的命令的秒数
+access-log = no             # 管理端口的访问日志

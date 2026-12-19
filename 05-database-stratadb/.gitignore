@@ -1,0 +1,6 @@
+target/
+data/
+backups/
+*.partial/
+node_modules/
+*.log
