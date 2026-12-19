@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "insightdesk"
+description = "Self-hosted data analysis and reporting (BI) tool: import CSV / Excel / JSON, profile, explore, SQL workspace, dashboards, scheduled reports and alerts. Pure standard-library Python."
+readme = "README.md"
+requires-python = ">=3.10"
+dynamic = ["version"]
+dependencies = []
+keywords = ["bi", "analytics", "dashboard", "sqlite", "reporting", "csv", "xlsx"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Web Environment",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+insightdesk = "insightdesk.cli:main"
+
+[tool.setuptools]
+packages = ["insightdesk"]
+
+[tool.setuptools.dynamic]
+version = { attr = "insightdesk.__version__" }
+
+[tool.setuptools.package-data]
+insightdesk = ["static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

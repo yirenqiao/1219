@@ -1,0 +1,2737 @@
+{
+"account.change_password": [
+"修改密码",
+"パスワードを変更",
+"Change password"
+],
+"account.current_password": [
+"当前密码",
+"現在のパスワード",
+"Current password"
+],
+"account.mismatch": [
+"两次输入的新密码不一致",
+"新しいパスワードが一致しません",
+"The new passwords do not match"
+],
+"account.new_password": [
+"新密码",
+"新しいパスワード",
+"New password"
+],
+"account.password_changed": [
+"密码已修改，其他设备上的登录已失效",
+"パスワードを変更しました。他の端末のログインは無効になりました",
+"Password changed; sessions on other devices were signed out"
+],
+"account.profile": [
+"个人资料",
+"プロフィール",
+"Profile"
+],
+"account.repeat_password": [
+"再次输入新密码",
+"新しいパスワード（確認）",
+"Repeat new password"
+],
+"action.cancel": [
+"取消",
+"キャンセル",
+"Cancel"
+],
+"action.close": [
+"关闭",
+"閉じる",
+"Close"
+],
+"action.confirm": [
+"请确认",
+"確認",
+"Please confirm"
+],
+"action.create": [
+"创建",
+"作成",
+"Create"
+],
+"action.delete": [
+"删除",
+"削除",
+"Delete"
+],
+"action.edit": [
+"编辑",
+"編集",
+"Edit"
+],
+"action.ok": [
+"确定",
+"OK",
+"OK"
+],
+"action.remove": [
+"移除",
+"削除",
+"Remove"
+],
+"action.retry": [
+"重试",
+"再試行",
+"Retry"
+],
+"action.save": [
+"保存",
+"保存",
+"Save"
+],
+"admin.activate": [
+"启用",
+"有効化",
+"Activate"
+],
+"admin.active": [
+"启用",
+"有効",
+"Active"
+],
+"admin.add_user": [
+"添加用户",
+"ユーザーを追加",
+"Add user"
+],
+"admin.audit_action": [
+"操作",
+"操作",
+"Action"
+],
+"admin.audit_detail": [
+"详情",
+"詳細",
+"Details"
+],
+"admin.audit_ip": [
+"来源地址",
+"送信元",
+"Address"
+],
+"admin.audit_target": [
+"对象",
+"対象",
+"Target"
+],
+"admin.audit_time": [
+"时间",
+"日時",
+"Time"
+],
+"admin.audit_user": [
+"用户",
+"ユーザー",
+"User"
+],
+"admin.backup": [
+"备份",
+"バックアップ",
+"Backup"
+],
+"admin.backup_download": [
+"下载备份",
+"バックアップをダウンロード",
+"Download backup"
+],
+"admin.backup_hint": [
+"生成一份一致性的完整备份（zip，含全部数据与设置）。备份里有口令哈希和全部业务数据，请妥善保管。",
+"整合性のある完全バックアップ（zip、全データと設定を含む）を作成します。パスワードハッシュと全業務データが含まれるため、厳重に保管してください。",
+"Creates a consistent full backup (zip with all data and settings). It contains password hashes and all your data, so store it safely."
+],
+"admin.deactivate": [
+"停用",
+"無効化",
+"Deactivate"
+],
+"admin.default_lang": [
+"默认语言",
+"既定の言語",
+"Default language"
+],
+"admin.default_lang_hint": [
+"用于新用户和定时报告的默认语言。",
+"新規ユーザーとスケジュールレポートの既定の言語です。",
+"Used as the default for new users and scheduled reports."
+],
+"admin.default_timezone": [
+"默认时区",
+"既定のタイムゾーン",
+"Default time zone"
+],
+"admin.default_timezone_hint": [
+"决定“今天”“本月”等相对日期的边界，例如 Asia/Shanghai。",
+"「今日」「今月」などの相対日付の境界を決めます（例：Asia/Tokyo）。",
+"Decides where “today” and “this month” begin for relative dates, e.g. America/New_York."
+],
+"admin.deliveries_hint": [
+"最近 200 次 Webhook 投递尝试。只记录协议和主机名，不记录完整地址。",
+"直近 200 件の Webhook 送信の記録です。プロトコルとホスト名のみを記録し、URL 全体は記録しません。",
+"The last 200 webhook delivery attempts. Only the scheme and host are logged, never the full URL."
+],
+"admin.delivery_attempt": [
+"第几次",
+"試行回数",
+"Attempt"
+],
+"admin.delivery_error": [
+"错误",
+"エラー",
+"Error"
+],
+"admin.delivery_kind": [
+"来源",
+"種別",
+"Source"
+],
+"admin.delivery_target": [
+"目标",
+"宛先",
+"Target"
+],
+"admin.inactive": [
+"已停用",
+"無効",
+"Deactivated"
+],
+"admin.last_login": [
+"最近登录",
+"最終ログイン",
+"Last sign-in"
+],
+"admin.no_deliveries": [
+"还没有投递记录。",
+"送信の記録はありません。",
+"No deliveries yet."
+],
+"admin.reset_confirm": [
+"为 {name} 生成新的临时密码？其现有登录会全部失效。",
+"{name} の新しい仮パスワードを発行しますか？既存のログインはすべて無効になります。",
+"Generate a new temporary password for {name}? All of their sessions will be signed out."
+],
+"admin.reset_password": [
+"重置密码",
+"パスワードを再設定",
+"Reset password"
+],
+"admin.restore": [
+"从备份恢复",
+"バックアップから復元",
+"Restore from backup"
+],
+"admin.restore_confirm": [
+"确定用这份备份覆盖当前全部数据？此操作无法撤销。",
+"このバックアップで現在のすべてのデータを上書きしますか？この操作は取り消せません。",
+"Overwrite all current data with this backup? This cannot be undone."
+],
+"admin.restore_hint": [
+"恢复会用备份覆盖当前的全部数据、用户和设置，所有人需要重新登录。",
+"復元すると、現在のすべてのデータ・ユーザー・設定がバックアップで上書きされ、全員が再ログインする必要があります。",
+"Restoring replaces all current data, users and settings with the backup, and everyone has to sign in again."
+],
+"admin.restore_pick": [
+"请先选择备份文件",
+"バックアップファイルを選択してください",
+"Choose a backup file first"
+],
+"admin.restored": [
+"恢复完成，正在重新载入…",
+"復元が完了しました。再読み込みします…",
+"Restore finished; reloading…"
+],
+"admin.role": [
+"角色",
+"ロール",
+"Role"
+],
+"admin.role_hint": [
+"查看者只能看；编辑者可以导入数据、建图表和仪表盘；管理员还能管理用户和系统。",
+"閲覧者は閲覧のみ、編集者はデータの取り込みとグラフ・ダッシュボードの作成、管理者はさらにユーザーとシステムの管理ができます。",
+"Viewers can only look; editors can import data and build charts and dashboards; admins also manage users and the system."
+],
+"admin.site_name": [
+"站点名称",
+"サイト名",
+"Site name"
+],
+"admin.size": [
+"占用空间",
+"使用容量",
+"Size"
+],
+"admin.size_data": [
+"数据文件",
+"データファイル",
+"Data file"
+],
+"admin.size_meta": [
+"系统文件",
+"システムファイル",
+"System file"
+],
+"admin.size_reports": [
+"报告文件",
+"レポートファイル",
+"Report files"
+],
+"admin.size_uploads": [
+"上传暂存",
+"アップロード一時領域",
+"Pending uploads"
+],
+"admin.status": [
+"状态",
+"状態",
+"Status"
+],
+"admin.tab_audit": [
+"审计日志",
+"監査ログ",
+"Audit log"
+],
+"admin.tab_deliveries": [
+"Webhook 记录",
+"Webhook 履歴",
+"Webhook log"
+],
+"admin.tab_settings": [
+"系统设置",
+"システム設定",
+"Settings"
+],
+"admin.tab_storage": [
+"存储与备份",
+"ストレージとバックアップ",
+"Storage & backup"
+],
+"admin.tab_users": [
+"用户",
+"ユーザー",
+"Users"
+],
+"admin.temp_password": [
+"临时密码",
+"仮パスワード",
+"Temporary password"
+],
+"admin.temp_password_hint": [
+"请把下面的临时密码转交给 {name}，并提醒对方登录后立即修改。它只显示这一次。",
+"次の仮パスワードを {name} に伝え、ログイン後すぐに変更するよう案内してください。表示されるのは今回だけです。",
+"Give this temporary password to {name} and ask them to change it after signing in. It is shown only once."
+],
+"admin.week_start": [
+"每周第一天",
+"週の開始日",
+"First day of the week"
+],
+"admin.you": [
+"你",
+"自分",
+"you"
+],
+"agg.avg": [
+"平均值",
+"平均",
+"Average"
+],
+"agg.count": [
+"计数",
+"件数",
+"Count"
+],
+"agg.count_distinct": [
+"去重计数",
+"ユニーク数",
+"Count distinct"
+],
+"agg.max": [
+"最大值",
+"最大値",
+"Max"
+],
+"agg.median": [
+"中位数",
+"中央値",
+"Median"
+],
+"agg.min": [
+"最小值",
+"最小値",
+"Min"
+],
+"agg.p25": [
+"第 25 百分位",
+"25 パーセンタイル",
+"25th percentile"
+],
+"agg.p75": [
+"第 75 百分位",
+"75 パーセンタイル",
+"75th percentile"
+],
+"agg.p90": [
+"第 90 百分位",
+"90 パーセンタイル",
+"90th percentile"
+],
+"agg.p95": [
+"第 95 百分位",
+"95 パーセンタイル",
+"95th percentile"
+],
+"agg.p99": [
+"第 99 百分位",
+"99 パーセンタイル",
+"99th percentile"
+],
+"agg.stddev": [
+"标准差",
+"標準偏差",
+"Std. deviation"
+],
+"agg.sum": [
+"合计",
+"合計",
+"Sum"
+],
+"auth.create_admin": [
+"创建管理员",
+"管理者を作成",
+"Create administrator"
+],
+"auth.display_name": [
+"显示名称",
+"表示名",
+"Display name"
+],
+"auth.expired": [
+"登录已过期，请重新登录",
+"セッションの有効期限が切れました。もう一度ログインしてください",
+"Your session has expired. Please sign in again"
+],
+"auth.password": [
+"密码",
+"パスワード",
+"Password"
+],
+"auth.password_hint": [
+"至少 10 个字符",
+"10 文字以上",
+"At least 10 characters"
+],
+"auth.setup_intro": [
+"首次使用：请创建管理员账号。",
+"初回セットアップ：管理者アカウントを作成してください。",
+"First run: create the administrator account."
+],
+"auth.sign_in": [
+"登录",
+"ログイン",
+"Sign in"
+],
+"auth.tagline": [
+"自托管的数据分析与报表工具",
+"セルフホスト型のデータ分析・レポートツール",
+"Self-hosted data analysis and reporting"
+],
+"auth.username": [
+"用户名",
+"ユーザー名",
+"Username"
+],
+"auto.alerts": [
+"阈值告警",
+"しきい値アラート",
+"Threshold alerts"
+],
+"auto.alerts_hint": [
+"定期执行一条保存的查询，取结果第一行第一列的数值与阈值比较。状态变化时记录并通知。",
+"保存済みクエリを定期的に実行し、結果の 1 行目 1 列目の数値をしきい値と比較します。状態が変わったときに記録・通知します。",
+"Runs a saved query periodically and compares the number in the first row and column with a threshold. State changes are recorded and notified."
+],
+"auto.check_now": [
+"立即检查",
+"今すぐ確認",
+"Check now"
+],
+"auto.condition": [
+"触发条件",
+"発生条件",
+"Condition"
+],
+"auto.dashboard": [
+"仪表盘",
+"ダッシュボード",
+"Dashboard"
+],
+"auto.day_n": [
+"{n} 日",
+"{n} 日",
+"day {n}"
+],
+"auto.day_of_month": [
+"每月几号",
+"日（毎月）",
+"Day of month"
+],
+"auto.day_of_month_hint": [
+"当月没有这一天时改为月末。",
+"その日がない月は月末に実行します。",
+"Uses the last day in months that are shorter."
+],
+"auto.delete_confirm": [
+"确定删除“{name}”？",
+"「{name}」を削除しますか？",
+"Delete “{name}”?"
+],
+"auto.disabled": [
+"已停用",
+"無効",
+"Disabled"
+],
+"auto.download": [
+"下载",
+"ダウンロード",
+"Download"
+],
+"auto.edit_alert": [
+"编辑告警",
+"アラートを編集",
+"Edit alert"
+],
+"auto.edit_schedule": [
+"编辑定时报告",
+"スケジュールを編集",
+"Edit schedule"
+],
+"auto.enabled": [
+"启用",
+"有効にする",
+"Enabled"
+],
+"auto.events_title": [
+"“{name}”的状态变化记录",
+"「{name}」の状態変化の履歴",
+"State history of “{name}”"
+],
+"auto.every_minutes": [
+"每 {n} 分钟",
+"{n} 分ごと",
+"{n} minutes"
+],
+"auto.frequency": [
+"频率",
+"頻度",
+"Frequency"
+],
+"auto.history": [
+"历史",
+"履歴",
+"History"
+],
+"auto.interval": [
+"检查间隔",
+"確認間隔",
+"Check every"
+],
+"auto.last_checked": [
+"最近检查",
+"最終確認",
+"Last checked"
+],
+"auto.last_status": [
+"上次结果",
+"前回の結果",
+"Last result"
+],
+"auto.last_value": [
+"最近的值",
+"直近の値",
+"Last value"
+],
+"auto.message": [
+"说明",
+"メッセージ",
+"Message"
+],
+"auto.message_lang": [
+"通知语言",
+"通知の言語",
+"Notification language"
+],
+"auto.new_alert": [
+"新建告警",
+"アラートを作成",
+"New alert"
+],
+"auto.new_schedule": [
+"新建定时报告",
+"スケジュールを作成",
+"New schedule"
+],
+"auto.next_run": [
+"下次执行",
+"次回実行",
+"Next run"
+],
+"auto.no_alerts": [
+"还没有告警。",
+"アラートはまだありません。",
+"No alerts yet."
+],
+"auto.no_dashboards": [
+"还没有可用的仪表盘。",
+"利用できるダッシュボードがありません。",
+"There are no dashboards to use yet."
+],
+"auto.no_events": [
+"还没有记录。",
+"履歴はありません。",
+"No events yet."
+],
+"auto.no_queries": [
+"还没有保存的查询，请先到 SQL 工作台保存一条。",
+"保存済みのクエリがありません。先に SQL ワークスペースで保存してください。",
+"There are no saved queries yet; save one in the SQL workspace first."
+],
+"auto.no_runs": [
+"还没有执行过。",
+"まだ実行されていません。",
+"It has not run yet."
+],
+"auto.no_schedules": [
+"还没有定时报告。",
+"スケジュールはまだありません。",
+"No scheduled reports yet."
+],
+"auto.query": [
+"查询",
+"クエリ",
+"Query"
+],
+"auto.query_hint": [
+"查询应当返回一个数字，例如退款率。",
+"クエリは数値を 1 つ返すようにしてください（例：返金率）。",
+"The query should return a single number, such as a refund rate."
+],
+"auto.ran": [
+"已执行：{status}。",
+"実行しました：{status}。",
+"Run finished: {status}."
+],
+"auto.report": [
+"报告",
+"レポート",
+"Report"
+],
+"auto.report_lang": [
+"报告语言",
+"レポートの言語",
+"Report language"
+],
+"auto.run_now": [
+"立即执行",
+"今すぐ実行",
+"Run now"
+],
+"auto.run_time": [
+"时间",
+"日時",
+"Time"
+],
+"auto.runs_title": [
+"“{name}”的执行记录",
+"「{name}」の実行履歴",
+"Run history of “{name}”"
+],
+"auto.save_html": [
+"保存 HTML 报告文件",
+"HTML レポートファイルを保存する",
+"Save an HTML report file"
+],
+"auto.schedules": [
+"定时报告",
+"スケジュールレポート",
+"Scheduled reports"
+],
+"auto.schedules_hint": [
+"按计划把仪表盘渲染成 HTML 文件保存到服务器的报告目录，和（或）把摘要以 JSON 推送到 Webhook。",
+"スケジュールに従ってダッシュボードを HTML ファイルとしてサーバーのレポートディレクトリに保存し、必要に応じて要約を JSON で Webhook に送信します。",
+"On a schedule, render a dashboard to an HTML file in the server's report directory and/or POST a JSON summary to a webhook."
+],
+"auto.status": [
+"状态",
+"状態",
+"Status"
+],
+"auto.threshold": [
+"阈值",
+"しきい値",
+"Threshold"
+],
+"auto.threshold_required": [
+"请填写阈值",
+"しきい値を入力してください",
+"Enter a threshold"
+],
+"auto.time": [
+"时间",
+"時刻",
+"Time"
+],
+"auto.timezone": [
+"时区",
+"タイムゾーン",
+"Time zone"
+],
+"auto.value": [
+"数值",
+"値",
+"Value"
+],
+"auto.value_is": [
+"当数值",
+"値が",
+"When the value is"
+],
+"auto.webhook": [
+"Webhook 地址（可选）",
+"Webhook URL（任意）",
+"Webhook URL (optional)"
+],
+"auto.webhook_empty": [
+"请先填写 Webhook 地址",
+"Webhook の URL を入力してください",
+"Enter a webhook URL first"
+],
+"auto.webhook_hint": [
+"只接受 http(s) 地址；默认拒绝指向内网和本机的地址。失败会自动重试并记录。",
+"http(s) の URL のみ指定できます。既定では内部ネットワークやローカルホスト宛ては拒否されます。失敗時は自動的に再試行し、記録します。",
+"Only http(s) URLs are accepted; addresses on internal networks or this machine are rejected by default. Failures are retried and logged."
+],
+"auto.webhook_ok": [
+"测试成功（HTTP {status}）",
+"テスト送信に成功しました（HTTP {status}）",
+"Test delivered (HTTP {status})"
+],
+"auto.webhook_test": [
+"发送测试",
+"テスト送信",
+"Send test"
+],
+"auto.weekday": [
+"星期",
+"曜日",
+"Weekday"
+],
+"auto.when": [
+"执行时间",
+"実行タイミング",
+"When"
+],
+"bucket.day": [
+"按日",
+"日別",
+"By day"
+],
+"bucket.month": [
+"按月",
+"月別",
+"By month"
+],
+"bucket.quarter": [
+"按季度",
+"四半期別",
+"By quarter"
+],
+"bucket.week": [
+"按周",
+"週別",
+"By week"
+],
+"bucket.year": [
+"按年",
+"年別",
+"By year"
+],
+"chart.png_failed": [
+"无法生成 PNG 图片",
+"PNG 画像を生成できませんでした",
+"Could not create the PNG image"
+],
+"chart.show_table": [
+"数据表",
+"データ表",
+"Data table"
+],
+"charttype.area": [
+"面积图",
+"面グラフ",
+"Area chart"
+],
+"charttype.bar": [
+"柱状图",
+"棒グラフ",
+"Bar chart"
+],
+"charttype.donut": [
+"环形图",
+"ドーナツグラフ",
+"Donut chart"
+],
+"charttype.heatmap": [
+"热力图",
+"ヒートマップ",
+"Heatmap"
+],
+"charttype.histogram": [
+"直方图",
+"ヒストグラム",
+"Histogram"
+],
+"charttype.kpi": [
+"指标卡",
+"KPI カード",
+"KPI number"
+],
+"charttype.line": [
+"折线图",
+"折れ線グラフ",
+"Line chart"
+],
+"charttype.pie": [
+"饼图",
+"円グラフ",
+"Pie chart"
+],
+"charttype.pivot": [
+"透视表",
+"ピボットテーブル",
+"Pivot table"
+],
+"charttype.scatter": [
+"散点图",
+"散布図",
+"Scatter plot"
+],
+"charttype.table": [
+"表格",
+"表",
+"Table"
+],
+"common.actions": [
+"操作",
+"操作",
+"Actions"
+],
+"common.deleted": [
+"已删除",
+"削除しました",
+"Deleted"
+],
+"common.description": [
+"说明",
+"説明",
+"Description"
+],
+"common.loading": [
+"加载中…",
+"読み込み中…",
+"Loading…"
+],
+"common.name": [
+"名称",
+"名前",
+"Name"
+],
+"common.next": [
+"下一页",
+"次へ",
+"Next"
+],
+"common.no": [
+"否",
+"いいえ",
+"No"
+],
+"common.no_rows": [
+"没有数据",
+"データがありません",
+"No rows"
+],
+"common.owner": [
+"所有者",
+"所有者",
+"Owner"
+],
+"common.prev": [
+"上一页",
+"前へ",
+"Previous"
+],
+"common.row_range": [
+"第 {from}–{to} 行",
+"{from}〜{to} 行目",
+"Rows {from}–{to}"
+],
+"common.row_range_total": [
+"第 {from}–{to} 条，共 {total} 条",
+"{total} 件中 {from}〜{to} 件目",
+"{from}–{to} of {total}"
+],
+"common.rows_clipped": [
+"仅显示前 {n} 行",
+"先頭の {n} 行のみ表示",
+"Showing the first {n} rows only"
+],
+"common.saved": [
+"已保存",
+"保存しました",
+"Saved"
+],
+"common.type": [
+"类型",
+"型",
+"Type"
+],
+"common.updated": [
+"更新时间",
+"更新日時",
+"Updated"
+],
+"common.visibility": [
+"共享范围",
+"共有範囲",
+"Sharing"
+],
+"common.yes": [
+"是",
+"はい",
+"Yes"
+],
+"dash.add_filter": [
+"添加筛选器",
+"フィルターを追加",
+"Add filter"
+],
+"dash.add_tile": [
+"添加磁贴",
+"タイルを追加",
+"Add tile"
+],
+"dash.auto_refresh": [
+"每 {n} 秒自动刷新",
+"{n} 秒ごとに自動更新",
+"Refreshes automatically every {n} seconds"
+],
+"dash.auto_refresh_label": [
+"自动刷新",
+"自動更新",
+"Auto-refresh"
+],
+"dash.copied": [
+"已复制到剪贴板",
+"クリップボードにコピーしました",
+"Copied to the clipboard"
+],
+"dash.copy": [
+"复制",
+"コピー",
+"Copy"
+],
+"dash.delete": [
+"删除这个仪表盘",
+"このダッシュボードを削除",
+"Delete this dashboard"
+],
+"dash.delete_confirm": [
+"确定删除仪表盘“{name}”？它的分享链接和定时报告也会一并失效。",
+"ダッシュボード「{name}」を削除しますか？共有リンクとスケジュールレポートも無効になります。",
+"Delete the dashboard “{name}”? Its share link and scheduled reports will stop working too."
+],
+"dash.drag_resize": [
+"拖动调整大小",
+"ドラッグしてサイズ変更",
+"Drag to resize"
+],
+"dash.edit_hint": [
+"拖动磁贴可以调整顺序，拖动右下角可以调整大小；也可以用磁贴上的按钮。",
+"タイルをドラッグして並べ替え、右下の角をドラッグしてサイズを変更できます。タイル上のボタンでも操作できます。",
+"Drag a tile to reorder it, or drag its bottom-right corner to resize. The buttons on each tile do the same."
+],
+"dash.edit_tile": [
+"编辑磁贴",
+"タイルを編集",
+"Edit tile"
+],
+"dash.editing": [
+"编辑：{name}",
+"編集：{name}",
+"Editing: {name}"
+],
+"dash.empty": [
+"这个仪表盘还没有内容。",
+"このダッシュボードにはまだ内容がありません。",
+"This dashboard is empty."
+],
+"dash.empty_edit": [
+"点击“添加磁贴”放入图表或文字。",
+"「タイルを追加」からグラフやテキストを配置してください。",
+"Click “Add tile” to place a chart or some text."
+],
+"dash.empty_editor": [
+"先在“探索”里保存几张图表，再新建仪表盘把它们放在一起。也可以到“数据集”里载入示例数据。",
+"まず「探索」でグラフを保存し、ダッシュボードを作成してまとめましょう。「データセット」でサンプルデータを読み込むこともできます。",
+"Save a few charts in Explore, then create a dashboard to arrange them. You can also load the sample data from Datasets."
+],
+"dash.empty_title": [
+"还没有仪表盘",
+"ダッシュボードはまだありません",
+"No dashboards yet"
+],
+"dash.empty_viewer": [
+"还没有与你共享的仪表盘。",
+"共有されているダッシュボードはまだありません。",
+"No dashboards have been shared with you yet."
+],
+"dash.export_html": [
+"导出 HTML 报告",
+"HTML レポートを書き出す",
+"Export HTML report"
+],
+"dash.filter_all": [
+"全部",
+"すべて",
+"All"
+],
+"dash.filter_column": [
+"列名",
+"列名",
+"Column name"
+],
+"dash.filter_kind": [
+"筛选器类型",
+"フィルターの種類",
+"Filter type"
+],
+"dash.filter_label": [
+"显示名称",
+"表示名",
+"Label"
+],
+"dash.filter_no_options": [
+"（不提供候选值）",
+"（選択肢なし）",
+"(no options)"
+],
+"dash.filter_options_from": [
+"候选值来源",
+"選択肢の取得元",
+"Options come from"
+],
+"dash.filters": [
+"筛选器",
+"フィルター",
+"Filters"
+],
+"dash.filters_hint": [
+"筛选器按列名生效：所有包含这个列名的图表都会被过滤，没有这一列的图表不受影响。",
+"フィルターは列名で適用されます。その列名を持つすべてのグラフが絞り込まれ、持たないグラフには影響しません。",
+"A filter applies by column name: every chart that has a column with that name is filtered, and charts without it are unaffected."
+],
+"dash.from": [
+"起",
+"開始",
+"from"
+],
+"dash.markdown_hint": [
+"支持 # 标题、**粗体**、*斜体*、- 列表、`代码` 和 [链接](https://…)。",
+"# 見出し、**太字**、*斜体*、- 箇条書き、`コード`、[リンク](https://…) が使えます。",
+"Supports # headings, **bold**, *italic*, - lists, `code` and [links](https://…)."
+],
+"dash.max": [
+"最大",
+"最大",
+"Max"
+],
+"dash.min": [
+"最小",
+"最小",
+"Min"
+],
+"dash.move_earlier": [
+"前移",
+"前へ移動",
+"Move earlier"
+],
+"dash.move_later": [
+"后移",
+"後ろへ移動",
+"Move later"
+],
+"dash.narrower": [
+"变窄",
+"幅を狭く",
+"Narrower"
+],
+"dash.new": [
+"新建仪表盘",
+"ダッシュボードを作成",
+"New dashboard"
+],
+"dash.no_charts": [
+"还没有保存的图表，请先到“探索”里保存一张。",
+"保存済みのグラフがありません。先に「探索」で保存してください。",
+"There are no saved charts yet; save one in Explore first."
+],
+"dash.no_filters": [
+"还没有筛选器。",
+"フィルターはまだありません。",
+"No filters yet."
+],
+"dash.open_chart": [
+"编辑图表",
+"グラフを編集",
+"Edit chart"
+],
+"dash.preset_custom": [
+"自定义范围",
+"期間を指定",
+"Custom range"
+],
+"dash.preset_last30": [
+"最近 30 天",
+"直近 30 日間",
+"Last 30 days"
+],
+"dash.preset_last7": [
+"最近 7 天",
+"直近 7 日間",
+"Last 7 days"
+],
+"dash.preset_prev_month": [
+"上月",
+"先月",
+"Last month"
+],
+"dash.preset_this_month": [
+"本月",
+"今月",
+"This month"
+],
+"dash.preset_this_year": [
+"今年",
+"今年",
+"This year"
+],
+"dash.print": [
+"打印",
+"印刷",
+"Print"
+],
+"dash.refresh": [
+"刷新",
+"更新",
+"Refresh"
+],
+"dash.refresh_every": [
+"每 {n} 秒",
+"{n} 秒ごと",
+"Every {n} seconds"
+],
+"dash.refresh_off": [
+"关闭",
+"オフ",
+"Off"
+],
+"dash.reset": [
+"重置",
+"リセット",
+"Reset"
+],
+"dash.share": [
+"分享",
+"共有",
+"Share"
+],
+"dash.share_create": [
+"生成分享链接",
+"共有リンクを作成",
+"Create share link"
+],
+"dash.share_created": [
+"分享链接已生成：",
+"共有リンクを作成しました：",
+"Share link created:"
+],
+"dash.share_exists": [
+"已有一个分享链接（创建于 {time}）。出于安全考虑，链接只在创建时显示一次。",
+"共有リンクがあります（{time} に作成）。安全のため、リンクは作成時に一度だけ表示されます。",
+"A share link exists (created {time}). For security the link is shown only once, when it is created."
+],
+"dash.share_hint": [
+"拿到链接的任何人无需登录即可只读查看，数据按你的权限读取。可以随时撤销。",
+"リンクを知っている人は誰でもログインなしで閲覧できます（読み取り専用。データはあなたの権限で取得されます）。いつでも取り消せます。",
+"Anyone with the link can view the dashboard read-only without signing in; data is read with your permissions. You can revoke it at any time."
+],
+"dash.share_link": [
+"分享链接",
+"共有リンク",
+"Share link"
+],
+"dash.share_none": [
+"这个仪表盘还没有分享链接。",
+"このダッシュボードには共有リンクがありません。",
+"This dashboard has no share link yet."
+],
+"dash.share_once": [
+"请现在复制保存。关闭后无法再次查看，只能重新生成。",
+"今すぐコピーして保管してください。閉じると再表示できず、再作成が必要になります。",
+"Copy it now. It cannot be shown again after you close this dialog; you would have to regenerate it."
+],
+"dash.share_regen": [
+"重新生成链接",
+"リンクを再作成",
+"Regenerate link"
+],
+"dash.share_regen_confirm": [
+"重新生成后，旧链接立即失效。继续？",
+"再作成すると、古いリンクはすぐに無効になります。続行しますか？",
+"Regenerating invalidates the old link immediately. Continue?"
+],
+"dash.share_revoke": [
+"撤销链接",
+"リンクを取り消す",
+"Revoke link"
+],
+"dash.share_revoked": [
+"分享链接已撤销",
+"共有リンクを取り消しました",
+"Share link revoked"
+],
+"dash.shared": [
+"已生成分享链接",
+"共有リンクあり",
+"Share link active"
+],
+"dash.shorter": [
+"变矮",
+"高さを低く",
+"Shorter"
+],
+"dash.taller": [
+"变高",
+"高さを高く",
+"Taller"
+],
+"dash.tile_chart": [
+"图表",
+"グラフ",
+"Chart"
+],
+"dash.tile_text": [
+"文字",
+"テキスト",
+"Text"
+],
+"dash.tile_title": [
+"标题",
+"タイトル",
+"Title"
+],
+"dash.tile_title_hint": [
+"留空则使用图表名称。",
+"空欄の場合はグラフ名を使用します。",
+"Leave empty to use the chart's name."
+],
+"dash.tile_type": [
+"磁贴类型",
+"タイルの種類",
+"Tile type"
+],
+"dash.tiles_n": [
+"{n} 个磁贴",
+"タイル {n} 個",
+"{n} tiles"
+],
+"dash.to": [
+"止",
+"終了",
+"to"
+],
+"dash.wider": [
+"变宽",
+"幅を広く",
+"Wider"
+],
+"datasets.add_data": [
+"追加 / 替换数据",
+"データを追加／置き換え",
+"Append / replace data"
+],
+"datasets.col_columns": [
+"列数",
+"列数",
+"Columns"
+],
+"datasets.col_name": [
+"名称",
+"名前",
+"Name"
+],
+"datasets.col_rows": [
+"行数",
+"行数",
+"Rows"
+],
+"datasets.col_table": [
+"SQL 表名",
+"SQL テーブル名",
+"SQL table name"
+],
+"datasets.columns_n": [
+"{n} 列",
+"{n} 列",
+"{n} columns"
+],
+"datasets.delete_confirm": [
+"确定删除数据集“{name}”？此操作无法撤销。",
+"データセット「{name}」を削除しますか？この操作は取り消せません。",
+"Delete the dataset “{name}”? This cannot be undone."
+],
+"datasets.delete_hint": [
+"数据会被永久删除，引用它的图表将无法显示。",
+"データは完全に削除され、参照しているグラフは表示できなくなります。",
+"The data is removed permanently, and charts that use it will stop working."
+],
+"datasets.delete_title": [
+"删除数据集",
+"データセットを削除",
+"Delete dataset"
+],
+"datasets.empty_editor": [
+"导入一个 CSV / Excel / JSON 文件，或者先载入示例数据看看。",
+"CSV／Excel／JSON ファイルを取り込むか、まずはサンプルデータをお試しください。",
+"Import a CSV / Excel / JSON file, or load the sample data to look around."
+],
+"datasets.empty_title": [
+"还没有数据集",
+"データセットはまだありません",
+"No datasets yet"
+],
+"datasets.empty_viewer": [
+"还没有与你共享的数据集。",
+"共有されているデータセットはまだありません。",
+"No datasets have been shared with you yet."
+],
+"datasets.import": [
+"导入数据",
+"データを取り込む",
+"Import data"
+],
+"datasets.last_import": [
+"最近一次导入",
+"直近の取り込み",
+"Last import"
+],
+"datasets.last_import_info": [
+"文件 {file}，{time}，导入 {rows} 行，{errors} 个取值无法解析。",
+"ファイル {file}、{time}、{rows} 行を取り込み、解釈できなかった値は {errors} 件。",
+"File {file}, {time}: {rows} rows imported, {errors} unparseable values."
+],
+"datasets.load_samples": [
+"载入示例数据",
+"サンプルデータを読み込む",
+"Load sample data"
+],
+"datasets.no_description": [
+"没有说明。",
+"説明はありません。",
+"No description."
+],
+"datasets.readonly": [
+"你对这个数据集只有读取权限。",
+"このデータセットは閲覧のみ可能です。",
+"You have read-only access to this dataset."
+],
+"datasets.rows_n": [
+"{n} 行",
+"{n} 行",
+"{n} rows"
+],
+"datasets.samples_loaded": [
+"示例数据已载入",
+"サンプルデータを読み込みました",
+"Sample data loaded"
+],
+"datasets.tab_columns": [
+"列",
+"列",
+"Columns"
+],
+"datasets.tab_preview": [
+"数据预览",
+"データプレビュー",
+"Preview"
+],
+"datasets.tab_profile": [
+"数据画像",
+"プロファイル",
+"Profile"
+],
+"datasets.tab_settings": [
+"设置",
+"設定",
+"Settings"
+],
+"datasets.table_hint": [
+"在 SQL 工作台里用这个名字引用它。",
+"SQL ワークスペースではこの名前で参照します。",
+"Use this name to refer to the dataset in the SQL workspace."
+],
+"datasets.view": [
+"视图",
+"ビュー",
+"View"
+],
+"datasets.view_sql": [
+"视图定义（SELECT 语句）",
+"ビュー定義（SELECT 文）",
+"View definition (SELECT statement)"
+],
+"error.forbidden": [
+"你没有执行此操作的权限",
+"この操作を行う権限がありません",
+"You do not have permission to do this"
+],
+"error.load_failed": [
+"页面加载失败",
+"ページを読み込めませんでした",
+"This page failed to load"
+],
+"error.network": [
+"无法连接服务器，请检查网络",
+"サーバーに接続できません。ネットワークをご確認ください",
+"Cannot reach the server. Check your connection"
+],
+"error.page_not_found": [
+"页面不存在",
+"ページが見つかりません",
+"Page not found"
+],
+"error.request": [
+"请求失败（{status}）",
+"リクエストに失敗しました（{status}）",
+"Request failed ({status})"
+],
+"explore.add_dimension": [
+"添加维度",
+"ディメンションを追加",
+"Add dimension"
+],
+"explore.add_filter": [
+"添加筛选条件",
+"フィルターを追加",
+"Add filter"
+],
+"explore.add_measure": [
+"添加度量",
+"メジャーを追加",
+"Add measure"
+],
+"explore.adhoc_sql": [
+"SQL 工作台里的查询（未保存）",
+"SQL ワークスペースのクエリ（未保存）",
+"Query from the SQL workspace (unsaved)"
+],
+"explore.aggregate": [
+"聚合方式",
+"集計方法",
+"Aggregation"
+],
+"explore.all_rows": [
+"所有行",
+"すべての行",
+"All rows"
+],
+"explore.anchor": [
+"“今天”的基准",
+"「今日」の基準",
+"Reference date"
+],
+"explore.anchor_latest": [
+"数据中最新的日期",
+"データ内の最新の日付",
+"Latest date in the data"
+],
+"explore.anchor_today": [
+"实际的今天",
+"実際の今日",
+"Actual today"
+],
+"explore.asc": [
+"升序",
+"昇順",
+"Ascending"
+],
+"explore.auto": [
+"自动",
+"自動",
+"Auto"
+],
+"explore.axes": [
+"坐标轴",
+"軸",
+"Axes"
+],
+"explore.bins": [
+"区间数",
+"区間の数",
+"Number of bins"
+],
+"explore.bucket": [
+"时间粒度",
+"期間の単位",
+"Time grain"
+],
+"explore.chart_name": [
+"图表名称",
+"グラフ名",
+"Chart name"
+],
+"explore.chart_type": [
+"图表类型",
+"グラフの種類",
+"Chart type"
+],
+"explore.choose": [
+"请选择…",
+"選択してください…",
+"Choose…"
+],
+"explore.color": [
+"颜色分组",
+"色分け",
+"Colour by"
+],
+"explore.column": [
+"列",
+"列",
+"Column"
+],
+"explore.compare": [
+"与上一周期对比",
+"前期間との比較",
+"Compare with previous period"
+],
+"explore.compare_enable": [
+"显示与上一周期的对比",
+"前期間との比較を表示する",
+"Show comparison with the previous period"
+],
+"explore.date_column": [
+"日期列",
+"日付列",
+"Date column"
+],
+"explore.delete_confirm": [
+"确定删除这张图表？使用它的仪表盘磁贴将无法显示。",
+"このグラフを削除しますか？使用しているダッシュボードのタイルは表示できなくなります。",
+"Delete this chart? Dashboard tiles that use it will stop working."
+],
+"explore.desc": [
+"降序",
+"降順",
+"Descending"
+],
+"explore.dimension": [
+"维度",
+"ディメンション",
+"Dimension"
+],
+"explore.dimensions": [
+"维度（按什么分组）",
+"ディメンション（グループ化の基準）",
+"Dimensions (group by)"
+],
+"explore.filters": [
+"筛选",
+"フィルター",
+"Filters"
+],
+"explore.format_number": [
+"数字",
+"数値",
+"Number"
+],
+"explore.format_percent": [
+"百分比",
+"パーセント",
+"Percent"
+],
+"explore.generated_sql": [
+"生成的 SQL",
+"生成された SQL",
+"Generated SQL"
+],
+"explore.histogram": [
+"直方图",
+"ヒストグラム",
+"Histogram"
+],
+"explore.horizontal": [
+"横向",
+"横向き",
+"Horizontal"
+],
+"explore.in_hint": [
+"多个值用逗号分隔",
+"複数の値はカンマ区切り",
+"Separate values with commas"
+],
+"explore.limit": [
+"最多行数",
+"最大行数",
+"Row limit"
+],
+"explore.measures": [
+"度量（算什么）",
+"メジャー（集計する値）",
+"Measures (what to compute)"
+],
+"explore.name_required": [
+"请先填写图表名称",
+"グラフ名を入力してください",
+"Enter a chart name first"
+],
+"explore.no_bucket": [
+"原始值",
+"元の値",
+"Exact value"
+],
+"explore.none": [
+"无",
+"なし",
+"None"
+],
+"explore.number_format": [
+"数字格式",
+"数値の表示形式",
+"Number format"
+],
+"explore.open_saved": [
+"打开已保存的图表…",
+"保存済みのグラフを開く…",
+"Open a saved chart…"
+],
+"explore.operator": [
+"条件",
+"条件",
+"Condition"
+],
+"explore.options": [
+"排序与显示",
+"並べ替えと表示",
+"Sorting and display"
+],
+"explore.pick_source": [
+"请选择数据源",
+"データソースを選択してください",
+"Choose a data source"
+],
+"explore.rel_mode": [
+"范围",
+"範囲",
+"Range"
+],
+"explore.rel_n": [
+"数量",
+"数",
+"Count"
+],
+"explore.rel_unit": [
+"单位",
+"単位",
+"Unit"
+],
+"explore.save": [
+"保存为图表",
+"グラフとして保存",
+"Save as chart"
+],
+"explore.save_as_new": [
+"另存为新的",
+"別名で保存",
+"Save as new"
+],
+"explore.save_chart": [
+"保存图表",
+"グラフを保存",
+"Save chart"
+],
+"explore.saved": [
+"图表已保存，可以添加到仪表盘",
+"グラフを保存しました。ダッシュボードに追加できます",
+"Chart saved; you can now add it to a dashboard"
+],
+"explore.saved_charts": [
+"已保存的图表",
+"保存済みのグラフ",
+"Saved charts"
+],
+"explore.sort": [
+"排序依据",
+"並べ替えの基準",
+"Sort by"
+],
+"explore.sort_default": [
+"默认排序",
+"既定の並び順",
+"Default order"
+],
+"explore.sort_dir": [
+"排序方向",
+"並び順",
+"Sort direction"
+],
+"explore.source": [
+"数据源",
+"データソース",
+"Data source"
+],
+"explore.stacked": [
+"堆叠",
+"積み上げ",
+"Stacked"
+],
+"explore.top_n": [
+"只保留前 N 项",
+"上位 N 件のみ",
+"Keep top N"
+],
+"explore.top_other": [
+"其余合并为“其他”",
+"残りを「その他」にまとめる",
+"Group the rest as “Other”"
+],
+"explore.value": [
+"取值",
+"値",
+"Value"
+],
+"explore.value_from": [
+"起始值",
+"開始値",
+"From"
+],
+"explore.value_to": [
+"结束值",
+"終了値",
+"To"
+],
+"explore.x": [
+"横轴",
+"横軸",
+"X axis"
+],
+"explore.y": [
+"纵轴",
+"縦軸",
+"Y axis"
+],
+"export.label": [
+"导出：",
+"エクスポート：",
+"Export:"
+],
+"export.truncated": [
+"结果超过行数上限，导出内容已被截断",
+"行数の上限を超えたため、エクスポート内容を切り詰めました",
+"The result exceeded the row limit, so the export was truncated"
+],
+"filterkind.date_range": [
+"日期范围",
+"日付範囲",
+"Date range"
+],
+"filterkind.number_range": [
+"数值范围",
+"数値範囲",
+"Number range"
+],
+"filterkind.select": [
+"下拉选择",
+"選択リスト",
+"Dropdown"
+],
+"filterkind.text": [
+"文字包含",
+"テキスト検索",
+"Text contains"
+],
+"freq.daily": [
+"每天",
+"毎日",
+"Daily"
+],
+"freq.monthly": [
+"每月",
+"毎月",
+"Monthly"
+],
+"freq.weekly": [
+"每周",
+"毎週",
+"Weekly"
+],
+"import.back": [
+"返回修改",
+"戻って修正",
+"Go back"
+],
+"import.browse": [
+"选择文件",
+"ファイルを選択",
+"Choose file"
+],
+"import.choose": [
+"选择要导入的文件",
+"取り込むファイルを選択",
+"Choose a file to import"
+],
+"import.col_name": [
+"列名",
+"列名",
+"Column name"
+],
+"import.columns_hint": [
+"类型根据前 {n} 行推断，可以逐列修改。无法按所选类型解析的取值会被置空，并列在导入结果的错误报告里。",
+"型は先頭の {n} 行から推定しています。列ごとに変更できます。選択した型として解釈できない値は空になり、取り込み結果のエラーレポートに表示されます。",
+"Types are inferred from the first {n} rows and can be changed per column. Values that cannot be parsed as the chosen type are left empty and listed in the error report."
+],
+"import.dataset_name": [
+"数据集名称",
+"データセット名",
+"Dataset name"
+],
+"import.delim_comma": [
+"逗号 ,",
+"カンマ ,",
+"Comma ,"
+],
+"import.delim_pipe": [
+"竖线 |",
+"縦線 |",
+"Pipe |"
+],
+"import.delim_semicolon": [
+"分号 ;",
+"セミコロン ;",
+"Semicolon ;"
+],
+"import.delim_tab": [
+"制表符",
+"タブ",
+"Tab"
+],
+"import.delimiter": [
+"分隔符",
+"区切り文字",
+"Delimiter"
+],
+"import.done": [
+"导入完成",
+"取り込みが完了しました",
+"Import finished"
+],
+"import.done_summary": [
+"已导入 {rows} 行到“{name}”，该数据集现在共有 {total} 行。",
+"{rows} 行を「{name}」に取り込みました。データセットは合計 {total} 行になりました。",
+"Imported {rows} rows into “{name}”, which now has {total} rows."
+],
+"import.empty_file": [
+"文件是空的",
+"ファイルが空です",
+"The file is empty"
+],
+"import.encoding": [
+"文件编码",
+"文字コード",
+"Encoding"
+],
+"import.err_bad_value": [
+"不是合法的{type}",
+"{type}として解釈できません",
+"Not a valid {type}"
+],
+"import.err_line": [
+"行号",
+"行番号",
+"Line"
+],
+"import.err_long_row": [
+"有 {got} 个字段，应为 {expected} 个（多出的被丢弃）",
+"フィールドが {got} 個あります（正しくは {expected} 個。超過分は破棄）",
+"{got} field(s), expected {expected} (extra ones dropped)"
+],
+"import.err_problem": [
+"问题",
+"問題",
+"Problem"
+],
+"import.err_short_row": [
+"只有 {got} 个字段，应为 {expected} 个（缺少的留空）",
+"フィールドが {got} 個しかありません（正しくは {expected} 個。不足分は空）",
+"{got} field(s), expected {expected} (missing ones left empty)"
+],
+"import.err_value": [
+"原始取值",
+"元の値",
+"Original value"
+],
+"import.errors_by_column": [
+"按列统计：",
+"列ごとの件数：",
+"By column:"
+],
+"import.errors_more": [
+"仅列出前 {n} 条。",
+"先頭の {n} 件のみ表示しています。",
+"Only the first {n} are listed."
+],
+"import.errors_summary": [
+"{cells} 个取值无法解析（已置空），{short} 行列数不足，{long} 行列数过多。",
+"解釈できない値 {cells} 件（空にしました）、列不足 {short} 行、列超過 {long} 行。",
+"{cells} unparseable value(s) (left empty), {short} short row(s), {long} long row(s)."
+],
+"import.errors_title": [
+"错误行报告",
+"エラー行レポート",
+"Error report"
+],
+"import.failed": [
+"导入失败",
+"取り込みに失敗しました",
+"The import failed"
+],
+"import.file_info": [
+"{name} · {size} · {format}",
+"{name} · {size} · {format}",
+"{name} · {size} · {format}"
+],
+"import.formats": [
+"支持 CSV、TSV、JSON、JSON Lines 和 Excel（.xlsx），最大 {max} MB。也可以把文件拖到这里。",
+"CSV、TSV、JSON、JSON Lines、Excel（.xlsx）に対応、最大 {max} MB。ここにファイルをドロップすることもできます。",
+"CSV, TSV, JSON, JSON Lines and Excel (.xlsx), up to {max} MB. You can also drop a file here."
+],
+"import.header": [
+"第一行",
+"1 行目",
+"First row"
+],
+"import.header_no": [
+"是数据",
+"データ",
+"Is data"
+],
+"import.header_yes": [
+"是表头",
+"見出し",
+"Is a header"
+],
+"import.hint_append": [
+"按列名对应到已有的列上，类型以已有数据集为准；文件里多出来的列会被忽略。",
+"列名で既存の列に対応付け、型は既存のデータセットに従います。ファイルにしかない列は無視されます。",
+"Columns are matched by name and keep the existing dataset's types; extra columns in the file are ignored."
+],
+"import.hint_create": [
+"会创建一个新的数据集。",
+"新しいデータセットを作成します。",
+"A new dataset will be created."
+],
+"import.hint_replace": [
+"已有数据会被这个文件的内容完全替换，列结构以下面的设置为准。",
+"既存のデータはこのファイルの内容で完全に置き換えられ、列の構成は下の設定に従います。",
+"The existing data is replaced entirely by this file, using the column settings below."
+],
+"import.include": [
+"导入",
+"取り込む",
+"Import"
+],
+"import.json_mode_array": [
+"格式：JSON 数组",
+"形式：JSON 配列",
+"Format: JSON array"
+],
+"import.json_mode_lines": [
+"格式：JSON Lines（每行一个对象）",
+"形式：JSON Lines（1 行 1 オブジェクト）",
+"Format: JSON Lines (one object per line)"
+],
+"import.json_mode_wrapped": [
+"格式：对象里包着的 JSON 数组",
+"形式：オブジェクト内の JSON 配列",
+"Format: JSON array wrapped in an object"
+],
+"import.mode": [
+"方式",
+"方法",
+"Mode"
+],
+"import.mode_append": [
+"追加到已有数据集",
+"既存のデータセットに追加",
+"Append to an existing dataset"
+],
+"import.mode_create": [
+"新建数据集",
+"新しいデータセットを作成",
+"Create a new dataset"
+],
+"import.mode_replace": [
+"替换已有数据集的数据",
+"既存のデータセットを置き換え",
+"Replace an existing dataset"
+],
+"import.no_errors": [
+"没有发现有问题的数据。",
+"問題のあるデータは見つかりませんでした。",
+"No problems were found in the data."
+],
+"import.open_dataset": [
+"查看数据集",
+"データセットを開く",
+"Open dataset"
+],
+"import.other_file": [
+"换一个文件",
+"別のファイルを選ぶ",
+"Choose another file"
+],
+"import.replace_confirm": [
+"替换后原有数据无法恢复。确定继续？",
+"置き換えると元のデータは復元できません。続行しますか？",
+"The existing data cannot be recovered after replacing. Continue?"
+],
+"import.rows_done": [
+"已处理 {n} 行",
+"{n} 行を処理しました",
+"{n} rows processed"
+],
+"import.running": [
+"正在导入…",
+"取り込み中…",
+"Importing…"
+],
+"import.samples": [
+"示例取值",
+"値の例",
+"Sample values"
+],
+"import.sheet": [
+"工作表",
+"シート",
+"Sheet"
+],
+"import.source_col": [
+"文件中的列名",
+"ファイル上の列名",
+"Name in file"
+],
+"import.start": [
+"开始导入",
+"取り込みを開始",
+"Start import"
+],
+"import.step_columns": [
+"3. 列名与类型",
+"3. 列名と型",
+"3. Column names and types"
+],
+"import.step_options": [
+"1. 文件与解析选项",
+"1. ファイルと解析オプション",
+"1. File and parsing options"
+],
+"import.step_preview": [
+"4. 数据预览（前 50 行）",
+"4. データプレビュー（先頭 50 行）",
+"4. Data preview (first 50 rows)"
+],
+"import.step_target": [
+"2. 导入到哪里",
+"2. 取り込み先",
+"2. Destination"
+],
+"import.target": [
+"目标数据集",
+"対象のデータセット",
+"Target dataset"
+],
+"import.title": [
+"导入数据",
+"データの取り込み",
+"Import data"
+],
+"import.too_large": [
+"文件超过了 {max} MB 的上限",
+"ファイルが上限の {max} MB を超えています",
+"The file is larger than the {max} MB limit"
+],
+"import.warn_columns_ignored": [
+"目标数据集里没有这些列，已忽略：{names}",
+"対象のデータセットにない列のため無視しました：{names}",
+"Ignored because the target dataset has no such columns: {names}"
+],
+"import.warn_columns_missing": [
+"文件里缺少这些列，对应位置留空：{names}",
+"ファイルに次の列がないため空にしました：{names}",
+"Left empty because the file lacks these columns: {names}"
+],
+"import.warn_json_extra_keys": [
+"部分记录带有前面没出现过的字段，这些字段未被导入：{names}",
+"一部のレコードに、先頭部分にないフィールドがあり、取り込まれませんでした：{names}",
+"Some records had fields not seen at the start of the file; they were not imported: {names}"
+],
+"lang.label": [
+"语言",
+"言語",
+"Language"
+],
+"nav.account": [
+"账号设置",
+"アカウント設定",
+"Account settings"
+],
+"nav.admin": [
+"管理",
+"管理",
+"Admin"
+],
+"nav.automation": [
+"定时与告警",
+"スケジュールとアラート",
+"Schedules & alerts"
+],
+"nav.dashboards": [
+"仪表盘",
+"ダッシュボード",
+"Dashboards"
+],
+"nav.datasets": [
+"数据集",
+"データセット",
+"Datasets"
+],
+"nav.explore": [
+"探索",
+"探索",
+"Explore"
+],
+"nav.logout": [
+"退出",
+"ログアウト",
+"Sign out"
+],
+"nav.main": [
+"主导航",
+"メインナビゲーション",
+"Main navigation"
+],
+"nav.menu": [
+"菜单",
+"メニュー",
+"Menu"
+],
+"nav.sql": [
+"SQL 工作台",
+"SQL ワークスペース",
+"SQL workspace"
+],
+"op.between": [
+"介于",
+"範囲内",
+"between"
+],
+"op.contains": [
+"包含",
+"含む",
+"contains"
+],
+"op.ends_with": [
+"结尾是",
+"で終わる",
+"ends with"
+],
+"op.eq": [
+"等于",
+"等しい",
+"equals"
+],
+"op.gt": [
+"大于",
+"より大きい",
+"greater than"
+],
+"op.gte": [
+"大于等于",
+"以上",
+"at least"
+],
+"op.in": [
+"是其中之一",
+"いずれかに一致",
+"is one of"
+],
+"op.is_false": [
+"为否",
+"いいえ",
+"is false"
+],
+"op.is_null": [
+"为空",
+"空である",
+"is empty"
+],
+"op.is_true": [
+"为是",
+"はい",
+"is true"
+],
+"op.lt": [
+"小于",
+"より小さい",
+"less than"
+],
+"op.lte": [
+"小于等于",
+"以下",
+"at most"
+],
+"op.ne": [
+"不等于",
+"等しくない",
+"does not equal"
+],
+"op.not_contains": [
+"不包含",
+"含まない",
+"does not contain"
+],
+"op.not_in": [
+"不是其中之一",
+"いずれにも一致しない",
+"is none of"
+],
+"op.not_null": [
+"不为空",
+"空でない",
+"is not empty"
+],
+"op.relative": [
+"相对日期",
+"相対日付",
+"relative date"
+],
+"op.starts_with": [
+"开头是",
+"で始まる",
+"starts with"
+],
+"profile.columns": [
+"列数",
+"列数",
+"Columns"
+],
+"profile.computed": [
+"计算于 {time}，耗时 {ms} 毫秒。",
+"{time} に計算（所要時間 {ms} ミリ秒）。",
+"Computed {time} in {ms} ms."
+],
+"profile.count": [
+"行数",
+"行数",
+"Rows"
+],
+"profile.distinct": [
+"去重数",
+"ユニーク数",
+"Distinct"
+],
+"profile.duplicates": [
+"重复行",
+"重複行",
+"Duplicate rows"
+],
+"profile.histogram": [
+"取值分布直方图",
+"値の分布（ヒストグラム）",
+"Histogram of the value distribution"
+],
+"profile.length": [
+"文本长度",
+"文字数",
+"Text length"
+],
+"profile.max": [
+"最大值",
+"最大値",
+"Max"
+],
+"profile.mean": [
+"平均值",
+"平均",
+"Mean"
+],
+"profile.median": [
+"中位数",
+"中央値",
+"Median"
+],
+"profile.min": [
+"最小值",
+"最小値",
+"Min"
+],
+"profile.missing": [
+"缺失",
+"欠損",
+"Missing"
+],
+"profile.outliers": [
+"离群值",
+"外れ値",
+"Outliers"
+],
+"profile.quartiles": [
+"四分位数 Q1 / Q3",
+"四分位数 Q1／Q3",
+"Quartiles Q1 / Q3"
+],
+"profile.recompute": [
+"重新计算",
+"再計算",
+"Recompute"
+],
+"profile.rows": [
+"行数",
+"行数",
+"Rows"
+],
+"profile.stddev": [
+"标准差",
+"標準偏差",
+"Std. dev."
+],
+"profile.top_values": [
+"最常见的取值",
+"頻出値",
+"Most common values"
+],
+"profile.warnings": [
+"质量提示",
+"品質に関する注意",
+"Quality notes"
+],
+"quality.all_missing": [
+"整列都是空的",
+"列全体が空です",
+"The whole column is empty"
+],
+"quality.constant": [
+"所有行的取值都相同",
+"すべての行が同じ値です",
+"Every row has the same value"
+],
+"quality.duplicate_rows": [
+"有 {count} 行与其他行完全重复",
+"他の行と完全に重複する行が {count} 行あります",
+"{count} row(s) are exact duplicates of another row"
+],
+"quality.empty": [
+"数据集没有任何行",
+"データセットに行がありません",
+"The dataset has no rows"
+],
+"quality.empty_strings": [
+"有 {count} 行是空字符串（不同于缺失）",
+"空文字列（欠損とは別）の行が {count} 行あります",
+"{count} row(s) are empty strings (which is different from missing)"
+],
+"quality.identifier": [
+"每行取值都不相同，可能是标识符",
+"すべての値が一意です。識別子の可能性があります",
+"Every value is unique; this is probably an identifier"
+],
+"quality.import_errors": [
+"导入时有 {count} 个取值无法按该类型解析，已置为空",
+"取り込み時に {count} 件の値をこの型として解釈できず、空にしました",
+"{count} value(s) could not be parsed as this type during import and were left empty"
+],
+"quality.many_missing": [
+"缺失率高达 {pct}%",
+"欠損率が {pct}% と高くなっています",
+"{pct}% of the values are missing"
+],
+"quality.mixed_types": [
+"有 {count} 行的取值类型与列类型不符",
+"列の型と一致しない値が {count} 行あります",
+"{count} row(s) hold values that do not match the column type"
+],
+"quality.mostly_date": [
+"这是文本列，但约 {pct}% 的取值看起来是日期",
+"テキスト列ですが、値の約 {pct}% は日付のようです",
+"This is a text column, but about {pct}% of its values look like dates"
+],
+"quality.mostly_number": [
+"这是文本列，但约 {pct}% 的取值看起来是数字",
+"テキスト列ですが、値の約 {pct}% は数値のようです",
+"This is a text column, but about {pct}% of its values look numeric"
+],
+"quality.outliers": [
+"有 {count} 个离群值（按 1.5 倍四分位距判定）",
+"外れ値が {count} 件あります（四分位範囲の 1.5 倍で判定）",
+"{count} outlier(s) by the 1.5 × IQR rule"
+],
+"quality.whitespace": [
+"有 {count} 行的取值首尾带空白字符",
+"前後に空白のある値が {count} 行あります",
+"{count} row(s) have leading or trailing whitespace"
+],
+"relmode.last": [
+"最近",
+"直近",
+"Last"
+],
+"relmode.previous": [
+"之前",
+"それ以前の",
+"Previous"
+],
+"relmode.this": [
+"本期",
+"今期",
+"Current"
+],
+"role.admin": [
+"管理员",
+"管理者",
+"Admin"
+],
+"role.editor": [
+"编辑者",
+"編集者",
+"Editor"
+],
+"role.viewer": [
+"查看者",
+"閲覧者",
+"Viewer"
+],
+"share.readonly": [
+"只读分享",
+"閲覧専用",
+"Read-only"
+],
+"share.unavailable": [
+"无法打开这个分享链接",
+"この共有リンクは開けません",
+"This share link cannot be opened"
+],
+"sql.clear_history": [
+"清空历史",
+"履歴を消去",
+"Clear history"
+],
+"sql.delete_confirm": [
+"确定删除保存的查询“{name}”？",
+"保存済みクエリ「{name}」を削除しますか？",
+"Delete the saved query “{name}”?"
+],
+"sql.editor": [
+"SQL 编辑器",
+"SQL エディター",
+"SQL editor"
+],
+"sql.explain": [
+"执行计划",
+"実行計画",
+"Explain"
+],
+"sql.history": [
+"执行历史",
+"実行履歴",
+"History"
+],
+"sql.insert_table": [
+"插入表名",
+"テーブル名を挿入",
+"Insert table name"
+],
+"sql.no_history": [
+"还没有执行记录",
+"実行履歴はありません",
+"No history yet"
+],
+"sql.no_result": [
+"执行查询后，结果显示在这里。",
+"クエリを実行すると、結果がここに表示されます。",
+"Run a query to see the result here."
+],
+"sql.no_saved": [
+"还没有保存的查询",
+"保存済みのクエリはありません",
+"No saved queries yet"
+],
+"sql.nothing_to_delete": [
+"当前没有打开可删除的已保存查询",
+"削除できる保存済みクエリが開かれていません",
+"No saved query that you can delete is open"
+],
+"sql.param_default": [
+"默认值",
+"既定値",
+"Default value"
+],
+"sql.params": [
+"参数",
+"パラメーター",
+"Parameters"
+],
+"sql.params_hint": [
+"为每个参数指定类型和默认值。",
+"各パラメーターの型と既定値を指定します。",
+"Give each parameter a type and a default value."
+],
+"sql.placeholder": [
+"SELECT … FROM 表名 （只读查询，Ctrl+Enter 执行）",
+"SELECT … FROM テーブル名（読み取り専用、Ctrl+Enter で実行）",
+"SELECT … FROM table  (read-only; Ctrl+Enter to run)"
+],
+"sql.plan": [
+"执行计划",
+"実行計画",
+"Query plan"
+],
+"sql.ptype_date": [
+"日期",
+"日付",
+"Date"
+],
+"sql.ptype_number": [
+"数字",
+"数値",
+"Number"
+],
+"sql.ptype_text": [
+"文本",
+"テキスト",
+"Text"
+],
+"sql.result_meta": [
+"本页 {rows} 行，耗时 {ms} 毫秒",
+"このページ {rows} 行、{ms} ミリ秒",
+"{rows} rows on this page, {ms} ms"
+],
+"sql.run": [
+"执行",
+"実行",
+"Run"
+],
+"sql.sandbox_text": [
+"这里只能执行 SELECT / WITH 查询，且只能访问你有权读取的数据集。写入、ATTACH、PRAGMA 等一律被拒绝；查询有时间和行数上限。额外提供 median(x)、percentile(x, p)、stddev(x) 三个聚合函数。",
+"ここで実行できるのは SELECT／WITH クエリのみで、閲覧権限のあるデータセットにしかアクセスできません。書き込み、ATTACH、PRAGMA などはすべて拒否され、実行時間と行数には上限があります。集計関数 median(x)、percentile(x, p)、stddev(x) も利用できます。",
+"Only SELECT / WITH queries can run here, and only against datasets you are allowed to read. Writes, ATTACH, PRAGMA and the like are rejected, and queries have time and row limits. The extra aggregates median(x), percentile(x, p) and stddev(x) are available."
+],
+"sql.sandbox_title": [
+"关于只读沙箱",
+"読み取り専用サンドボックスについて",
+"About the read-only sandbox"
+],
+"sql.save_query": [
+"保存查询",
+"クエリを保存",
+"Save query"
+],
+"sql.save_view": [
+"存为视图",
+"ビューとして保存",
+"Save as view"
+],
+"sql.saved": [
+"保存的查询",
+"保存済みクエリ",
+"Saved queries"
+],
+"sql.schema": [
+"数据结构",
+"スキーマ",
+"Schema"
+],
+"sql.shortcut": [
+"Ctrl / ⌘ + Enter 执行。参数写成 :name，执行时在上方填写取值。",
+"Ctrl／⌘ + Enter で実行。パラメーターは :name と書き、実行時に上の欄へ値を入力します。",
+"Ctrl / ⌘ + Enter runs the query. Write parameters as :name and fill in their values above."
+],
+"sql.to_chart": [
+"结果转图表",
+"結果をグラフ化",
+"Chart the result"
+],
+"sql.truncated": [
+"结果过大，已截断",
+"結果が大きすぎるため切り詰めました",
+"the result was too large and has been truncated"
+],
+"sql.view_created": [
+"视图已创建",
+"ビューを作成しました",
+"View created"
+],
+"sql.view_hint": [
+"视图是一个由这条 SELECT 定义的虚拟数据集，可以像普通数据集一样探索和制图。计算列、跨数据集关联都用它来实现。",
+"ビューは、この SELECT 文で定義される仮想データセットです。通常のデータセットと同じように探索やグラフ作成ができ、計算列やデータセット間の結合に使えます。",
+"A view is a virtual dataset defined by this SELECT. It can be explored and charted like any dataset; use it for computed columns and joins between datasets."
+],
+"state.error": [
+"出错",
+"エラー",
+"Error"
+],
+"state.firing": [
+"触发中",
+"発生中",
+"Firing"
+],
+"state.ok": [
+"正常",
+"正常",
+"OK"
+],
+"state.partial": [
+"部分成功",
+"一部成功",
+"Partial"
+],
+"state.unknown": [
+"未检查",
+"未確認",
+"Not checked"
+],
+"type.boolean": [
+"布尔",
+"真偽値",
+"Boolean"
+],
+"type.date": [
+"日期",
+"日付",
+"Date"
+],
+"type.datetime": [
+"日期时间",
+"日時",
+"Date & time"
+],
+"type.integer": [
+"整数",
+"整数",
+"Integer"
+],
+"type.real": [
+"小数",
+"小数",
+"Decimal"
+],
+"type.text": [
+"文本",
+"テキスト",
+"Text"
+],
+"unit.day": [
+"天",
+"日",
+"days"
+],
+"unit.month": [
+"个月",
+"か月",
+"months"
+],
+"unit.quarter": [
+"个季度",
+"四半期",
+"quarters"
+],
+"unit.week": [
+"周",
+"週",
+"weeks"
+],
+"unit.year": [
+"年",
+"年",
+"years"
+],
+"vis.editor": [
+"编辑者与管理员",
+"編集者と管理者",
+"Editors and admins"
+],
+"vis.hint": [
+"管理员始终可以访问全部内容。",
+"管理者は常にすべての内容にアクセスできます。",
+"Administrators can always access everything."
+],
+"vis.private": [
+"仅自己",
+"自分のみ",
+"Private"
+],
+"vis.viewer": [
+"所有登录用户",
+"全ユーザー",
+"All signed-in users"
+],
+"weekday.0": [
+"星期一",
+"月曜日",
+"Monday"
+],
+"weekday.1": [
+"星期二",
+"火曜日",
+"Tuesday"
+],
+"weekday.2": [
+"星期三",
+"水曜日",
+"Wednesday"
+],
+"weekday.3": [
+"星期四",
+"木曜日",
+"Thursday"
+],
+"weekday.4": [
+"星期五",
+"金曜日",
+"Friday"
+],
+"weekday.5": [
+"星期六",
+"土曜日",
+"Saturday"
+],
+"weekday.6": [
+"星期日",
+"日曜日",
+"Sunday"
+]
+}

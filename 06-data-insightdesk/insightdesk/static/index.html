@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsightDesk</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="boot" class="boot" role="status">InsightDesk…</div>
+<div id="auth" class="auth hidden"></div>
+<div id="shell" class="shell hidden">
+  <header class="topbar">
+    <a class="brand" href="#/dashboards" id="brand">InsightDesk</a>
+    <button type="button" class="icon-btn nav-toggle" id="nav-toggle" data-i18n-aria-label="nav.menu" aria-expanded="false">☰</button>
+    <nav id="nav" class="nav" data-i18n-aria-label="nav.main"></nav>
+    <div class="topbar-right">
+      <label class="sr-only" for="lang-top" data-i18n="lang.label"></label>
+      <select id="lang-top" class="lang-select"></select>
+      <a href="#/account" id="user-link" class="user-link"></a>
+      <button type="button" class="btn btn-small" id="logout" data-i18n="nav.logout"></button>
+    </div>
+  </header>
+  <div id="offline" class="banner hidden" role="alert" data-i18n="error.network"></div>
+  <main id="view" class="view" tabindex="-1"></main>
+</div>
+<div id="modal-root"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<div id="tooltip" class="chart-tip hidden" aria-hidden="true"></div>
+<script src="/static/core.js"></script>
+<script src="/static/charts.js"></script>
+<script src="/static/dashview.js"></script>
+<script src="/static/datasets.js"></script>
+<script src="/static/import.js"></script>
+<script src="/static/explore.js"></script>
+<script src="/static/sql.js"></script>
+<script src="/static/dashboards.js"></script>
+<script src="/static/automation.js"></script>
+<script src="/static/admin.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

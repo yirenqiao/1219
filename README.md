@@ -1,6 +1,6 @@
 # 计算机能力展示项目集
 
-按计算机行业的不同工种各做一个可运行的完整项目。四个项目都**零第三方运行时依赖**，克隆后即可运行和测试，并且都支持**中文 / 日本語 / English** 三种界面语言。
+按计算机行业的不同工种各做一个可运行的完整项目。每个项目都**零第三方运行时依赖**，克隆后即可运行和测试，并且都支持**中文 / 日本語 / English** 三种界面语言。
 
 | # | 方向 | 项目 | 技术栈 | 主要功能 |
 |---|------|------|--------|----------|
@@ -8,6 +8,7 @@
 | 02 | 全栈 / 企业内部系统 | [TeamDesk](02-fullstack-teamdesk/) — 工单看板协作系统 | Node.js 内置模块 + SQLite + 原生 JS | 看板与实时同步、账号与用户管理、权限、状态机、乐观锁、截止日期、操作历史、审计日志、CSV 导出、Docker 部署 |
 | 03 | AI 应用 / 论文研究 | [PaperLens](03-ai-paperlens/) — 论文检索与问答助手 | Python 标准库（可选 Claude API） | 自建论文库（BibTeX 导入导出）、中日英文检索、影响力排序、摘要、主题聚类、多轮问答、本地网页界面 |
 | 04 | 平台工程 / DevOps | [FlowForge](04-platform-flowforge/) — 工作流调度与任务编排平台 | Go 标准库（单个可执行文件，内嵌网页界面） | 用 JSON 定义带依赖关系的任务流、cron 定时与手动触发、并行执行、重试与超时、运行历史、任务关系图与实时日志、命令行与 REST API |
+| 06 | 数据分析 / 商业智能 | [InsightDesk](06-data-insightdesk/) — 自托管数据分析与报表工具 | Python 标准库 + SQLite + 原生 JS | 导入 CSV / JSON / xlsx、数据质量画像、免写代码的图表探索（11 种图表）、只读 SQL 工作台、仪表盘与分享链接、定时报告与告警、用户与权限、备份恢复、命令行 |
 
 ## 快速运行
 
@@ -25,6 +26,9 @@ cd 03-ai-paperlens && python -m paperlens ask --offline "How does dropout preven
 
 # 04 平台工程：编译并启动（Go >= 1.24），按终端提示的地址和令牌登录
 cd 04-platform-flowforge && make build && ./flowforge server --workflows examples
+
+# 06 数据分析：启动后打开 http://localhost:8600 ，首次访问创建管理员，再到“数据集”页点“载入示例数据”
+cd 06-data-insightdesk && python -m insightdesk serve
 ```
 
 ## 语言选择
@@ -35,6 +39,7 @@ cd 04-platform-flowforge && make build && ./flowforge server --workflows example
 | TeamDesk | 页面上的语言下拉框（会记住选择）；演示数据用 `TEAMDESK_LANG=ja npm run seed` |
 | PaperLens | `--lang zh\|ja\|en`，或环境变量 `PAPERLENS_LANG`；网页界面右上角下拉框 |
 | FlowForge | `--lang zh\|ja\|en`，或环境变量 `FLOWFORGE_LANG`；网页界面右上角下拉框 |
+| InsightDesk | 网页界面右上角下拉框（会记住选择）；命令行 `--lang zh\|ja\|en`；导出的报告跟随所选语言 |
 
 ## 测试
 
@@ -45,6 +50,8 @@ cd 04-platform-flowforge && make build && ./flowforge server --workflows example
 (cd 03-ai-paperlens && python -m pytest -q)           # 105 项
 (cd 04-platform-flowforge && make test)               # 142 项（含竞态检测）
 (cd 04-platform-flowforge && make e2e)                # 16 项浏览器端到端测试
+(cd 06-data-insightdesk && python -m pytest -q)       # 956 项
+(cd 06-data-insightdesk && node --test tests/e2e.test.js)  # 13 项浏览器端到端测试
 ```
 
 各项目的完整命令、配置项和已知局限见各自目录下的 README。
