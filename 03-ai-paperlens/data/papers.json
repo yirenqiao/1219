@@ -1,0 +1,360 @@
+[
+ {
+  "id": "lstm",
+  "title": "Long Short-Term Memory",
+  "authors": [
+   "S. Hochreiter",
+   "J. Schmidhuber"
+  ],
+  "year": 1997,
+  "venue": "Neural Computation",
+  "cites": [],
+  "abstract": "Recurrent neural networks struggle to learn long-range dependencies because error signals flowing backward in time tend to vanish or explode. This paper introduces the long short-term memory architecture, a recurrent network built from memory cells with multiplicative gate units. The gates learn to open and close access to a constant error carousel, which keeps the gradient from decaying across long time lags. Experiments on artificial sequence tasks show that the model bridges delays of more than a thousand steps where earlier recurrent methods fail."
+ },
+ {
+  "id": "alexnet",
+  "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+  "authors": [
+   "A. Krizhevsky",
+   "I. Sutskever",
+   "G. Hinton"
+  ],
+  "year": 2012,
+  "venue": "NeurIPS",
+  "cites": [],
+  "abstract": "A large deep convolutional neural network is trained to classify the 1.2 million high-resolution images of the ImageNet challenge into one thousand classes. The network uses rectified linear units, overlapping pooling, and an efficient GPU implementation of convolution to make training feasible. Dropout and data augmentation reduce overfitting in the fully connected layers. The model achieves a top-5 error rate far below the previous state of the art, establishing deep convolutional networks as the dominant approach to image recognition."
+ },
+ {
+  "id": "word2vec",
+  "title": "Efficient Estimation of Word Representations in Vector Space",
+  "authors": [
+   "T. Mikolov",
+   "K. Chen",
+   "G. Corrado",
+   "J. Dean"
+  ],
+  "year": 2013,
+  "venue": "ICLR Workshop",
+  "cites": [],
+  "abstract": "Two simple model architectures, continuous bag-of-words and skip-gram, are proposed for computing continuous vector representations of words from very large corpora. By removing the nonlinear hidden layer, the models train on billions of words at low computational cost. The learned word embeddings capture syntactic and semantic regularities, so that vector arithmetic answers analogy questions. The quality of the vectors is measured on a word similarity and analogy task and improves on earlier neural language model embeddings."
+ },
+ {
+  "id": "dropout",
+  "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
+  "authors": [
+   "N. Srivastava",
+   "G. Hinton",
+   "A. Krizhevsky",
+   "I. Sutskever",
+   "R. Salakhutdinov"
+  ],
+  "year": 2014,
+  "venue": "JMLR",
+  "cites": [
+   "alexnet"
+  ],
+  "abstract": "Deep neural networks with many parameters are prone to overfitting. Dropout addresses this by randomly dropping units and their connections during training, which prevents units from co-adapting too much. Training with dropout samples from an exponential number of thinned networks, and at test time a single unthinned network with scaled weights approximates averaging their predictions. The regularization method improves performance on vision, speech recognition, document classification and computational biology benchmarks."
+ },
+ {
+  "id": "seq2seq",
+  "title": "Sequence to Sequence Learning with Neural Networks",
+  "authors": [
+   "I. Sutskever",
+   "O. Vinyals",
+   "Q. Le"
+  ],
+  "year": 2014,
+  "venue": "NeurIPS",
+  "cites": [
+   "lstm",
+   "bahdanau"
+  ],
+  "abstract": "A general end-to-end approach to sequence learning maps an input sequence to a fixed-dimensional vector with a multilayer LSTM encoder and decodes the target sequence with a second LSTM. On English to French machine translation the model reaches a BLEU score competitive with a phrase-based statistical system. Reversing the order of the source words markedly improves optimization by introducing short-term dependencies. The encoder learns sentence representations that are sensitive to word order."
+ },
+ {
+  "id": "gan",
+  "title": "Generative Adversarial Nets",
+  "authors": [
+   "I. Goodfellow",
+   "J. Pouget-Abadie",
+   "M. Mirza",
+   "B. Xu",
+   "D. Warde-Farley",
+   "S. Ozair",
+   "A. Courville",
+   "Y. Bengio"
+  ],
+  "year": 2014,
+  "venue": "NeurIPS",
+  "cites": [
+   "alexnet",
+   "dropout"
+  ],
+  "abstract": "A framework for estimating generative models through an adversarial process trains two networks simultaneously: a generator that captures the data distribution and a discriminator that estimates the probability that a sample came from the training data rather than the generator. Training corresponds to a minimax two-player game whose unique solution has the generator recovering the data distribution. Both networks are trained with backpropagation, with no Markov chains or approximate inference required to generate image samples."
+ },
+ {
+  "id": "bahdanau",
+  "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+  "authors": [
+   "D. Bahdanau",
+   "K. Cho",
+   "Y. Bengio"
+  ],
+  "year": 2015,
+  "venue": "ICLR",
+  "cites": [
+   "lstm",
+   "seq2seq"
+  ],
+  "abstract": "Encoder-decoder models for neural machine translation compress the source sentence into a fixed-length vector, which becomes a bottleneck for long sentences. This paper lets the decoder soft-search for the parts of the source sentence that are relevant to predicting each target word. The resulting attention mechanism computes a weighted alignment over encoder states at every decoding step. The approach improves translation quality on long sentences and yields alignments that agree with intuition."
+ },
+ {
+  "id": "adam",
+  "title": "Adam: A Method for Stochastic Optimization",
+  "authors": [
+   "D. Kingma",
+   "J. Ba"
+  ],
+  "year": 2015,
+  "venue": "ICLR",
+  "cites": [],
+  "abstract": "Adam is an algorithm for first-order gradient-based optimization of stochastic objective functions, based on adaptive estimates of lower-order moments. It maintains exponential moving averages of the gradient and its square and applies a bias correction to both. The method is computationally efficient, has little memory requirement, is invariant to diagonal rescaling of the gradients, and suits problems with noisy or sparse gradients. Its hyperparameters have intuitive interpretations and typically require little tuning."
+ },
+ {
+  "id": "batchnorm",
+  "title": "Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift",
+  "authors": [
+   "S. Ioffe",
+   "C. Szegedy"
+  ],
+  "year": 2015,
+  "venue": "ICML",
+  "cites": [
+   "dropout",
+   "alexnet"
+  ],
+  "abstract": "Training deep networks is complicated by the fact that the distribution of each layer's inputs changes as the parameters of earlier layers change. Batch normalization makes normalization part of the model architecture and performs it for each training mini-batch. This allows much higher learning rates, makes training less sensitive to initialization, and acts as a regularizer that in some cases removes the need for dropout. Applied to an image classification model, it reaches the same accuracy with far fewer training steps."
+ },
+ {
+  "id": "dqn",
+  "title": "Human-level Control through Deep Reinforcement Learning",
+  "authors": [
+   "V. Mnih",
+   "K. Kavukcuoglu",
+   "D. Silver",
+   "et al."
+  ],
+  "year": 2015,
+  "venue": "Nature",
+  "cites": [
+   "alexnet"
+  ],
+  "abstract": "A deep Q-network combines reinforcement learning with a deep convolutional neural network to learn control policies directly from high-dimensional pixel input. Experience replay and a periodically updated target network stabilize the training of the action-value function. Using the same algorithm, architecture and hyperparameters, the agent learns to play dozens of Atari 2600 games from the screen and the game score alone, reaching a level comparable to a professional human games tester on many of them."
+ },
+ {
+  "id": "resnet",
+  "title": "Deep Residual Learning for Image Recognition",
+  "authors": [
+   "K. He",
+   "X. Zhang",
+   "S. Ren",
+   "J. Sun"
+  ],
+  "year": 2016,
+  "venue": "CVPR",
+  "cites": [
+   "alexnet",
+   "batchnorm"
+  ],
+  "abstract": "Deeper neural networks are harder to train, and plain networks show a degradation in accuracy as depth increases. Residual learning reformulates layers as learning residual functions with reference to the layer inputs, implemented with identity shortcut connections that skip one or more layers. These residual networks are easier to optimize and gain accuracy from greatly increased depth. An ensemble of networks up to 152 layers deep won the ImageNet 2015 classification task, and the representations also improve object detection."
+ },
+ {
+  "id": "alphago",
+  "title": "Mastering the Game of Go with Deep Neural Networks and Tree Search",
+  "authors": [
+   "D. Silver",
+   "A. Huang",
+   "C. Maddison",
+   "et al."
+  ],
+  "year": 2016,
+  "venue": "Nature",
+  "cites": [
+   "dqn",
+   "alexnet"
+  ],
+  "abstract": "The game of Go has long been viewed as the most challenging classic game for artificial intelligence because of its enormous search space. This work evaluates board positions with value networks and selects moves with policy networks, trained by supervised learning from human expert games and by reinforcement learning from self-play. A search algorithm combines Monte Carlo tree search with the two networks. The program defeated the European Go champion by five games to zero."
+ },
+ {
+  "id": "attention",
+  "title": "Attention Is All You Need",
+  "authors": [
+   "A. Vaswani",
+   "N. Shazeer",
+   "N. Parmar",
+   "J. Uszkoreit",
+   "L. Jones",
+   "A. Gomez",
+   "L. Kaiser",
+   "I. Polosukhin"
+  ],
+  "year": 2017,
+  "venue": "NeurIPS",
+  "cites": [
+   "lstm",
+   "seq2seq",
+   "bahdanau",
+   "resnet",
+   "adam",
+   "dropout"
+  ],
+  "abstract": "The Transformer is a sequence transduction architecture based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Multi-head self-attention relates all positions of a sequence in a constant number of operations, and positional encodings inject word order. The model is more parallelizable than recurrent encoder-decoder networks and requires significantly less time to train. It achieves state-of-the-art BLEU scores on English to German and English to French machine translation."
+ },
+ {
+  "id": "bert",
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+  "authors": [
+   "J. Devlin",
+   "M. Chang",
+   "K. Lee",
+   "K. Toutanova"
+  ],
+  "year": 2019,
+  "venue": "NAACL",
+  "cites": [
+   "attention"
+  ],
+  "abstract": "BERT pre-trains deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers of a Transformer encoder. Pre-training uses a masked language model objective together with next sentence prediction. The pre-trained model can be fine-tuned with one additional output layer to create strong models for question answering, natural language inference and other language understanding tasks, advancing the state of the art on the GLUE benchmark and SQuAD."
+ },
+ {
+  "id": "gpt3",
+  "title": "Language Models are Few-Shot Learners",
+  "authors": [
+   "T. Brown",
+   "B. Mann",
+   "N. Ryder",
+   "et al."
+  ],
+  "year": 2020,
+  "venue": "NeurIPS",
+  "cites": [
+   "attention",
+   "bert"
+  ],
+  "abstract": "Scaling up an autoregressive Transformer language model to 175 billion parameters greatly improves task-agnostic few-shot performance. The model is applied to tasks without any gradient updates or fine-tuning, with tasks and a few demonstrations specified purely through text in the prompt. This in-context learning reaches competitive results on translation, question answering and cloze tasks. The paper also discusses failure cases, methodological issues with training on web corpora, and broader societal impacts of large language models."
+ },
+ {
+  "id": "dpr",
+  "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+  "authors": [
+   "V. Karpukhin",
+   "B. Oguz",
+   "S. Min",
+   "P. Lewis",
+   "L. Wu",
+   "S. Edunov",
+   "D. Chen",
+   "W. Yih"
+  ],
+  "year": 2020,
+  "venue": "EMNLP",
+  "cites": [
+   "bert"
+  ],
+  "abstract": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts, traditionally with sparse vector space models such as TF-IDF or BM25. This work shows that retrieval can be implemented with dense representations alone, where embeddings are learned from a small number of questions and passages by a dual-encoder framework built on BERT. The dense retriever outperforms a strong BM25 system in top-20 passage retrieval accuracy and helps the end-to-end question answering system reach new state-of-the-art results."
+ },
+ {
+  "id": "rag",
+  "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+  "authors": [
+   "P. Lewis",
+   "E. Perez",
+   "A. Piktus",
+   "et al."
+  ],
+  "year": 2020,
+  "venue": "NeurIPS",
+  "cites": [
+   "dpr",
+   "bert",
+   "attention"
+  ],
+  "abstract": "Large pre-trained language models store factual knowledge in their parameters, but their ability to access and precisely manipulate that knowledge is limited. Retrieval-augmented generation combines a pre-trained sequence-to-sequence generator with a non-parametric memory, a dense vector index of Wikipedia accessed with a neural retriever. Retrieved passages condition the generator, which marginalizes over them when producing output. The models set the state of the art on open-domain question answering and generate more specific and factual language than a parametric-only baseline."
+ },
+ {
+  "id": "ddpm",
+  "title": "Denoising Diffusion Probabilistic Models",
+  "authors": [
+   "J. Ho",
+   "A. Jain",
+   "P. Abbeel"
+  ],
+  "year": 2020,
+  "venue": "NeurIPS",
+  "cites": [
+   "gan",
+   "attention",
+   "adam"
+  ],
+  "abstract": "Diffusion probabilistic models are latent variable models that learn to reverse a gradual noising process. This paper presents high-quality image synthesis results by training with a weighted variational bound designed according to a connection between diffusion models and denoising score matching with Langevin dynamics. A network is trained to predict the noise added at each step, and sampling progressively denoises a Gaussian sample into an image. The generated image samples reach quality competitive with generative adversarial networks."
+ },
+ {
+  "id": "vit",
+  "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+  "authors": [
+   "A. Dosovitskiy",
+   "L. Beyer",
+   "A. Kolesnikov",
+   "et al."
+  ],
+  "year": 2021,
+  "venue": "ICLR",
+  "cites": [
+   "attention",
+   "bert",
+   "resnet",
+   "batchnorm",
+   "adam"
+  ],
+  "abstract": "While the Transformer architecture has become the standard for natural language processing, its application to computer vision has been limited. The Vision Transformer applies a pure Transformer directly to sequences of image patches, treating each patch as a token, and performs well on image classification. When pre-trained on large amounts of data and transferred to mid-sized or small image recognition benchmarks, it attains excellent results compared to state-of-the-art convolutional networks while requiring fewer computational resources to train."
+ },
+ {
+  "id": "clip",
+  "title": "Learning Transferable Visual Models From Natural Language Supervision",
+  "authors": [
+   "A. Radford",
+   "J. Kim",
+   "C. Hallacy",
+   "et al."
+  ],
+  "year": 2021,
+  "venue": "ICML",
+  "cites": [
+   "vit",
+   "attention",
+   "resnet",
+   "adam",
+   "bert"
+  ],
+  "abstract": "Computer vision systems are usually trained to predict a fixed set of object categories, which limits their generality. CLIP learns image representations from scratch by contrastive pre-training on 400 million image and text pairs collected from the internet, predicting which caption goes with which image. After pre-training, natural language is used to reference visual concepts, enabling zero-shot transfer to downstream image classification tasks. The model matches the accuracy of a supervised ResNet-50 on ImageNet without using its labeled training examples."
+ },
+ {
+  "id": "lora",
+  "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+  "authors": [
+   "E. Hu",
+   "Y. Shen",
+   "P. Wallis",
+   "et al."
+  ],
+  "year": 2022,
+  "venue": "ICLR",
+  "cites": [
+   "attention",
+   "bert",
+   "gpt3",
+   "adam"
+  ],
+  "abstract": "Full fine-tuning of large pre-trained language models becomes less feasible as models grow. Low-rank adaptation freezes the pre-trained weights and injects trainable rank decomposition matrices into each layer of the Transformer, greatly reducing the number of trainable parameters for downstream tasks. Compared with fine-tuning GPT-3, the method reduces trainable parameters by orders of magnitude and lowers GPU memory requirements. It performs on par with or better than full fine-tuning and adds no inference latency because the matrices can be merged."
+ }
+]
