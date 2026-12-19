@@ -1,0 +1,6 @@
+build/
+data/
+e2e/
+*.log
+.env
+.git
