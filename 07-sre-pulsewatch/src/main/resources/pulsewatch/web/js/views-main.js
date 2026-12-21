@@ -136,6 +136,7 @@ export async function monitors(el) {
 
 export async function monitorDetail(el, [id]) {
   let range = '24h';
+  let chartRequest = 0;
   const head = h('div');
   const stats = h('div');
   const chartBox = h('div', { class: 'card' });
@@ -157,7 +158,12 @@ export async function monitorDetail(el, [id]) {
   }
 
   async function drawChart() {
+    const request = ++chartRequest;
     const data = await api('GET', '/api/monitors/' + id + '/series?range=' + range);
+    if (request !== chartRequest) return;
+    // 同一时间范围的后台刷新不打断键盘操作和正在阅读的悬浮提示。
+    if (chartBox.dataset.range === range && chartBox.querySelector('.chart-svg:focus, .chart-tip:not([hidden])')) return;
+    chartBox.dataset.range = range;
     const sm = data.summary;
     clear(chartBox).append(latencyChart(data),
       h('div', { class: 'mini-stats' },

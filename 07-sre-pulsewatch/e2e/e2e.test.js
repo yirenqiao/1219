@@ -205,10 +205,20 @@ function httpGet(url) {
 
     await step('chart: range selector, hover tooltip and keyboard access', async () => {
       await page.click('.segmented button[data-range="1h"]');
-      await page.waitForFunction(() => document.querySelector('.segmented button[data-range="1h"]').classList.contains('active') && document.querySelector('.chart-svg path.line-avg, .chart-svg circle.pt-avg'));
+      await page.waitForSelector('.segmented button[data-range="1h"].active');
+      await page.waitForSelector('.card[data-range="1h"] .chart-svg path.line-avg[d]:not([d=""])', { state: 'attached' });
       await page.hover('.chart-svg');
-      await page.waitForFunction(() => { const t = document.querySelector('.chart-tip'); return t && !t.hidden && /ms/.test(t.textContent); });
+      const tip = page.locator('.chart-tip');
+      await tip.waitFor({ state: 'visible' });
+      assert((await tip.innerText()).includes('Uptime'), 'hover shows availability');
       await page.focus('.chart-svg');
+      // 新监控最早的检查可能在目标就绪前失败，此时耗时正确显示为破折号。
+      // 1 小时图按时序排列，向右找到第一个有延迟值的样本，再验证单位。
+      const latency = /Average:\s*\d+(?:\.\d+)? (?:ms|s)\b/;
+      for (let i = 0; i < 30 && !latency.test(await tip.innerText()); i++) {
+        await page.keyboard.press('ArrowRight');
+      }
+      assert(latency.test(await tip.innerText()), 'successful sample shows latency with units');
       await page.keyboard.press('ArrowLeft');
       assert(!(await page.locator('.chart-tip').isHidden()), 'tooltip reachable by keyboard');
       for (const r of ['24h', '7d', '30d']) {
