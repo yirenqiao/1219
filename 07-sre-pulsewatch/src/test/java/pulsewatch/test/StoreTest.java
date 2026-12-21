@@ -228,6 +228,23 @@ public final class StoreTest {
         T.eq(100, TsStore.percentile(hundred, 1.0), "max");
     }
 
+    public static void testUptimeWindowsMatchIndividualQueries() throws IOException {
+        long now = 1_800_000_000_000L + 1234;
+        try (TsStore ts = new TsStore(T.tmp("windows"), now)) {
+            for (int h : new int[]{721, 720, 169, 168, 25, 24, 0}) {
+                ts.append(r(1, now - h * TsStore.HOUR, h % 2 == 0 ? CheckResult.UP : CheckResult.DOWN, 5));
+            }
+            long[] days = {1, 7, 30};
+            for (long id : new long[]{1, 99}) {
+                long[][] counts = ts.uptimeWindows(id, now);
+                for (int i = 0; i < days.length; i++) {
+                    long[] expected = ts.uptimeCounts(id, now - days[i] * TsStore.DAY, now + 1);
+                    T.check(java.util.Arrays.equals(counts[i], expected), "window " + days[i]);
+                }
+            }
+        }
+    }
+
     public static void testUptimeCacheSurvivesRestartAndCrash() throws IOException {
         Path d = T.tmp("tsr");
         long base = 1_800_000_000_000L - (1_800_000_000_000L % TsStore.DAY);

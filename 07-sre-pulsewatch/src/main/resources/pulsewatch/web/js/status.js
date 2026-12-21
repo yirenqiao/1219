@@ -1,10 +1,11 @@
 // 公开状态页：不需要登录，只展示管理员选择公开的监控。
 import { t, setLang, detectLang, lang, LANGS } from './i18n.js';
-import { h, clear, fmtTime, fmtDuration, fmtPct } from './dom.js';
+import { h, fmtTime, fmtDuration, fmtPct } from './dom.js';
 import { uptimeBar, uptimeLegend } from './chart.js';
 
 const root = document.getElementById('status-root');
 let timer = null;
+let loadSeq = 0;
 
 function langSelect() {
   const sel = h('select', { class: 'lang-select', 'aria-label': t('common.language'), id: 'lang-select' });
@@ -19,20 +20,22 @@ function badge(status) {
 }
 
 async function load() {
-  let res;
+  const seq = ++loadSeq;
+  let res, d;
   try {
     res = await fetch('/api/public/status', { headers: { 'Accept-Language': lang() }, cache: 'no-store' });
+    if (res.ok) d = await res.json();
   } catch (e) {
     res = null;
   }
-  clear(root);
+  // 等到数据准备好再替换页面，避免语言切换时出现空白或旧请求覆盖新内容。
+  if (seq !== loadSeq) return;
   if (!res || !res.ok) {
     document.title = t('sp.page_title');
-    root.appendChild(h('main', { class: 'status-page' }, h('div', { class: 'status-top' }, h('h1', null, t('sp.page_title')), langSelect()),
+    root.replaceChildren(h('main', { class: 'status-page' }, h('div', { class: 'status-top' }, h('h1', null, t('sp.page_title')), langSelect()),
       h('div', { class: 'banner info' }, res && res.status === 404 ? t('sp.disabled') : t('common.load_failed'))));
     return;
   }
-  const d = await res.json();
   document.title = d.title;
   const main = h('main', { class: 'status-page' },
     h('div', { class: 'status-top' }, h('h1', null, d.title), langSelect()),
@@ -52,7 +55,7 @@ async function load() {
     h('span', { class: 'strong' }, i.monitor), ' · ', fmtTime(i.startedAt), ' · ',
     i.status === 'open' ? t('inc.ongoing') : t('sp.lasted', { d: fmtDuration(i.durationMs) })))) : h('p', { class: 'muted' }, t('sp.no_incidents')));
   main.appendChild(h('footer', { class: 'status-foot muted' }, t('sp.updated', { time: fmtTime(d.generatedAt) }), ' · ', t('sp.powered')));
-  root.appendChild(main);
+  root.replaceChildren(main);
 }
 
 (async () => {
