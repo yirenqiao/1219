@@ -265,7 +265,7 @@ class Handler(BaseHTTPRequestHandler):
         index = self.server.state.refresh()
         offset = self._int(params, "offset", 0, 0, 10 ** 9)
         limit = self._int(params, "limit", 50, 1, PAGE_LIMIT)
-        ordered = sorted(index.papers, key=lambda p: (-(p.year or 0), p.id))
+        ordered = index.newest_first
         self._json(200, {"total": len(ordered),
                          "papers": [views.brief(p) for p in ordered[offset:offset + limit]]})
 
