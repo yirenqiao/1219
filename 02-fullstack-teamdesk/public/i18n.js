@@ -21,6 +21,7 @@ const I18N = (() => {
     'header.new': ['新建工单', 'チケット作成', 'New ticket'],
     'header.all_priorities': ['全部优先级', 'すべての優先度', 'All priorities'],
     'header.mine': ['只看我负责的', '自分の担当のみ', 'Assigned to me'],
+    'header.export_partial': ['共匹配 {total} 条，只能导出前 {count} 条。继续下载吗？', '全 {total} 件のうち先頭 {count} 件のみ出力します。続けますか？', 'Only the first {count} of {total} matching tickets will be exported. Continue?'],
     'header.export': ['导出 CSV', 'CSV エクスポート', 'Export CSV'],
     'header.users': ['用户管理', 'ユーザー管理', 'Users'],
     'header.account': ['账号设置', 'アカウント設定', 'Account settings'],
