@@ -15,6 +15,10 @@ from .rules import SEVERITIES
 
 _ANSI = {"critical": "\x1b[1;31m", "high": "\x1b[31m", "medium": "\x1b[33m", "low": "\x1b[36m"}
 
+# 每个块都重读一小段已消费的内容，识别两次读取之间截断后迅速长大的文件。
+_ANCHOR = 256
+_BLOCK = 64 * 1024
+
 
 def follow(path: str, interval: float = 1.0, from_start: bool = False,
            stop: threading.Event | None = None) -> Iterator[bytes]:
@@ -24,34 +28,52 @@ def follow(path: str, interval: float = 1.0, from_start: bool = False,
     切到新文件；文件暂时不存在时等待它重新出现。没有换行符的半行会等写完再产出。
     """
     stop = stop or threading.Event()
+    fh = None
     try:
-        fh = open(path, "rb")
+        fh = open(path, "rb", buffering=0)
+        anchor = b""
         if not from_start:
-            fh.seek(0, os.SEEK_END)
+            end = fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, end - _ANCHOR))
+            anchor = fh.read(min(end, _ANCHOR))
     except OSError as exc:
+        if fh is not None:
+            fh.close()
         raise _os_error(path, exc) from None
-    # 文件在这里就已打开并定位；之后写入的内容一行都不会漏（生成器本身是惰性的）
-    return _follow(fh, path, interval, stop)
+    return _follow(fh, path, interval, stop, anchor)
 
 
-def _follow(fh, path: str, interval: float, stop: threading.Event) -> Iterator[bytes]:
+def _follow(fh, path: str, interval: float, stop: threading.Event, anchor: bytes) -> Iterator[bytes]:
     try:
         ident = _ident(fh)
         pending = b""
         dropping = False       # 正在丢弃一条超长行的剩余部分
         while not stop.is_set():
-            chunk = fh.readline(MAX_LINE_BYTES)
-            if chunk:
-                complete = chunk[-1:] == b"\n"
-                if dropping:
-                    dropping = not complete
-                    continue
-                pending += chunk
-                if complete:
-                    line, pending = pending, b""
-                    yield line
-                elif len(pending) >= MAX_LINE_BYTES:
-                    pending, dropping = b"", True
+            if anchor:
+                fh.seek(-len(anchor), os.SEEK_CUR)
+            block = fh.read(_BLOCK + len(anchor))
+            if not block.startswith(anchor):
+                fh.seek(0)
+                anchor, pending, dropping = b"", b"", False
+                continue
+            data = block[len(anchor):]
+            if data:
+                anchor = block[-_ANCHOR:]
+                start = 0
+                while start < len(data) and not stop.is_set():
+                    nl = data.find(b"\n", start)
+                    end = len(data) if nl < 0 else nl + 1
+                    if not dropping:
+                        pending += data[start:end]
+                        if len(pending) > MAX_LINE_BYTES:
+                            dropping = True
+                        elif nl >= 0:
+                            yield pending
+                    if dropping or nl >= 0:
+                        pending = b""
+                    if nl >= 0:
+                        dropping = False
+                    start = end
                 continue
             # 读到末尾：检查是否发生了轮转或截断
             try:
@@ -60,18 +82,20 @@ def _follow(fh, path: str, interval: float, stop: threading.Event) -> Iterator[b
                 st = None
             if st is not None and (st.st_dev, st.st_ino) != ident:
                 try:
-                    fresh = open(path, "rb")
+                    fresh = open(path, "rb", buffering=0)
                 except OSError:
                     fresh = None
                 if fresh is not None:
+                    fh.close()
+                    fh = fresh
+                    ident, anchor = _ident(fh), b""
                     if pending and not dropping:
                         yield pending          # 旧文件最后一行没有换行符，也别丢
-                    fh.close()
-                    fh, ident, pending, dropping = fresh, _ident(fresh), b"", False
+                    pending, dropping = b"", False
                     continue
             elif st is not None and st.st_size < fh.tell():
                 fh.seek(0)
-                pending, dropping = b"", False
+                anchor, pending, dropping = b"", b"", False
                 continue
             if stop.wait(interval):
                 break
