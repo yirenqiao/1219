@@ -996,8 +996,18 @@ function createLogViewer(runId) {
     if (chars > LOG_MAX_CHARS) {
       // 只保留最近的内容，避免超大日志拖垮页面；完整内容可以下载
       while (chars > LOG_KEEP_CHARS && pre.firstChild) {
-        chars -= pre.firstChild.data.length;
-        pre.firstChild.remove();
+        const node = pre.firstChild;
+        let drop = chars - LOG_KEEP_CHARS;
+        if (drop >= node.length) {
+          chars -= node.length;
+          node.remove();
+        } else {
+          // 一个动画帧可能合并数 MB 日志，只裁掉超出窗口的前缀，避免截断代理对。
+          const first = node.data.charCodeAt(drop);
+          if (first >= 0xdc00 && first <= 0xdfff) drop++;
+          node.deleteData(0, drop);
+          chars -= drop;
+        }
       }
       if (!trimmed) { trimmed = true; earlier.classList.add('hidden'); setNote(); }
     }
