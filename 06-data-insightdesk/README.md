@@ -256,6 +256,8 @@ node --test tests/e2e.test.js          # 13 项浏览器端到端测试，约 30
 python scripts/benchmark.py            # 性能基准（不属于测试套件）
 ```
 
+如果浏览器策略禁止访问 `file://`，可使用 `INSIGHTDESK_E2E_INLINE_REPORT=1 node --test tests/e2e.test.js`。这会在断网浏览器中直接加载导出的 HTML 内容，保留页面渲染、网络请求和打印断言，跳过本地文件导航。
+
 - `test_infer` / `test_readers` / `test_xlsx` / `test_importer`：类型推断与各种刁钻的文件——参差不齐的行、引号里的换行、重名 / 空名 / 超长列名、SQL 关键字和 emoji 当列名、5000 列、混合编码、千分位与货币符号、Excel 序列日期与 1900 闰年 bug、zip 炸弹与 XML 实体攻击、导入失败的回滚。
 - `test_profile` / `test_query`：画像与每一种聚合都和**独立的纯 Python 计算**在随机数据上逐项对照；分位数定义、周边界、相对日期、Top-N“其他”的重新聚合。
 - `test_charts`：刻度的性质（单调、覆盖数据、步长是 1/2/5×10^k）、极端数据（空、常数、负数、1e300、NaN）下 SVG 里不出现 NaN / Infinity、文字转义。
