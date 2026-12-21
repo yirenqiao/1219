@@ -53,8 +53,10 @@ type Options struct {
 }
 
 type cursor struct {
-	Key string    `json:"key"` // 表达式 + 时区；变了就重置游标
-	At  time.Time `json:"at"`
+	Pending string    `json:"pending,omitempty"` // 先持久化计划时刻和触发方式，入队确认后再清除
+	retryAt time.Time // 仅在当前进程内退避，重启时立即重试
+	Key     string    `json:"key"` // 表达式 + 时区；变了就重置游标
+	At      time.Time `json:"at"`
 }
 
 type state struct {
@@ -69,6 +71,7 @@ type Scheduler struct {
 	store StateStore
 	opts  Options
 
+	tickMu      sync.Mutex // 同一时刻只有一轮调度可以尝试入队
 	mu          sync.Mutex
 	state       state
 	dirty       bool
@@ -133,11 +136,9 @@ func location(w *workflow.Workflow) *time.Location {
 
 // Tick 以 now 为当前时间执行一轮调度检查。
 func (s *Scheduler) Tick(now time.Time) []Fired {
-	type job struct {
-		fired Fired
-		def   *workflow.Workflow
-	}
-	var jobs []job
+	s.tickMu.Lock()
+	defer s.tickMu.Unlock()
+	var jobs []Fired
 	s.mu.Lock()
 	present := map[string]bool{}
 	for _, w := range s.reg.List() {
@@ -153,6 +154,12 @@ func (s *Scheduler) Tick(now time.Time) []Fired {
 			continue
 		}
 		if s.state.Paused[w.ID] {
+			continue
+		}
+		if c.Pending != "" {
+			if !now.Before(c.retryAt) {
+				jobs = append(jobs, Fired{WorkflowID: w.ID, ScheduledAt: c.At, Kind: c.Pending, Missed: 1})
+			}
 			continue
 		}
 		if c.At.After(now) {
@@ -195,7 +202,7 @@ func (s *Scheduler) Tick(now time.Time) []Fired {
 				from, last = next, next
 			}
 		}
-		s.state.Cursors[w.ID] = cursor{Key: key, At: last}
+		c = cursor{Key: key, At: last}
 		s.dirty = true
 		f := Fired{WorkflowID: w.ID, ScheduledAt: last, Kind: store.TriggerSchedule, Missed: missed}
 		if now.Sub(last) > s.opts.MisfireGrace {
@@ -204,7 +211,11 @@ func (s *Scheduler) Tick(now time.Time) []Fired {
 				f.Skipped = "catchup_disabled"
 			}
 		}
-		jobs = append(jobs, job{fired: f, def: w})
+		if f.Skipped == "" {
+			c.Pending = f.Kind
+		}
+		s.state.Cursors[w.ID] = c
+		jobs = append(jobs, f)
 	}
 	for id := range s.state.Cursors {
 		if !present[id] {
@@ -216,18 +227,35 @@ func (s *Scheduler) Tick(now time.Time) []Fired {
 	s.mu.Unlock()
 
 	out := make([]Fired, 0, len(jobs))
-	for _, j := range jobs {
-		f := j.fired
+	for _, f := range jobs {
 		if f.Skipped == "" {
 			at := f.ScheduledAt
 			if _, err := s.mgr.Trigger(f.WorkflowID, nil, f.Kind, &at); err != nil {
 				f.Skipped = i18n.Code(err)
 				s.opts.Logf("schedule %s at %s not started: %v", f.WorkflowID, at.Format(time.RFC3339), err)
 			}
+			s.mu.Lock()
+			c, ok := s.state.Cursors[f.WorkflowID]
+			if ok && c.At.Equal(at) && c.Pending == f.Kind {
+				switch f.Skipped {
+				case "storage_error", "queue_full", "shutting_down":
+					c.retryAt = now.Add(10 * time.Second)
+				default:
+					// 入队成功或按工作流策略跳过，均已处理完毕。
+					c.Pending = ""
+					c.retryAt = time.Time{}
+					s.dirty = true
+				}
+				s.state.Cursors[f.WorkflowID] = c
+			}
+			s.mu.Unlock()
 		} else {
 			s.opts.Logf("schedule %s: %d missed run(s) up to %s not replayed (catch-up disabled)", f.WorkflowID, f.Missed, f.ScheduledAt.Format(time.RFC3339))
 		}
 		out = append(out, f)
+	}
+	if len(jobs) != 0 {
+		s.Flush()
 	}
 	return out
 }
@@ -265,7 +293,7 @@ func (s *Scheduler) SetPaused(workflowID string, paused bool) {
 	} else {
 		delete(s.state.Paused, workflowID)
 		if c, ok := s.state.Cursors[workflowID]; ok {
-			c.At = s.opts.Now()
+			c = cursor{Key: c.Key, At: s.opts.Now()}
 			s.state.Cursors[workflowID] = c
 		}
 	}

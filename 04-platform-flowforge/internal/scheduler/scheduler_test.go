@@ -455,3 +455,50 @@ func TestRunLoopStops(t *testing.T) {
 		t.Fatal("Run 没有随 ctx 结束")
 	}
 }
+
+// 触发器在真正入队前终止，模拟进程在提交游标后退出。
+type interruptedTrigger struct{}
+
+func (interruptedTrigger) Trigger(string, map[string]string, string, *time.Time) (*store.Run, error) {
+	panic("interrupted before enqueue")
+}
+
+func TestPendingTriggerSurvivesRestart(t *testing.T) {
+	f := newFixture(t, utc(2026, 12, 19, 10, 0, 30))
+	f.workflow("m", "* * * * *", `"timezone":"UTC"`)
+	f.at(f.now)
+	due := utc(2026, 12, 19, 10, 1, 0)
+	f.s.mgr = interruptedTrigger{}
+	func() {
+		defer func() {
+			if recover() != "interrupted before enqueue" {
+				t.Fatal("expected interruption")
+			}
+		}()
+		f.at(due)
+	}()
+	f.restart()
+	f.at(due.Add(time.Second))
+	f.restart()
+	f.at(due.Add(2 * time.Second))
+	if calls := f.trig.take(); len(calls) != 1 || !calls[0].at.Equal(due) {
+		t.Fatalf("pending trigger lost or repeated: %+v", calls)
+	}
+}
+
+func TestTransientQueueFailureRetriesWithBackoff(t *testing.T) {
+	f := newFixture(t, utc(2026, 12, 19, 10, 0, 30))
+	f.workflow("m", "* * * * *", `"timezone":"UTC"`)
+	f.at(f.now)
+	due := utc(2026, 12, 19, 10, 1, 0)
+	f.trig.err = i18n.E("queue_full")
+	f.at(due)
+	f.trig.err = nil
+	if len(f.at(due.Add(time.Second))) != 0 {
+		t.Fatal("retried too early")
+	}
+	f.at(due.Add(10 * time.Second))
+	if calls := f.trig.take(); len(calls) != 1 || !calls[0].at.Equal(due) {
+		t.Fatalf("should retry the original time: %+v", calls)
+	}
+}

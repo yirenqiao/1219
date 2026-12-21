@@ -58,9 +58,10 @@ type Store struct {
 	dir  string
 	lock *os.File
 
-	mu     sync.RWMutex
-	runs   map[string]*Run
-	writes map[string]*writeState // 每个运行的写盘状态
+	mu        sync.RWMutex
+	runs      map[string]*Run
+	scheduled map[scheduleKey]string // 由持久化运行记录重建，不含手动重试
+	writes    map[string]*writeState // 每个运行的写盘状态
 
 	errMu     sync.Mutex
 	lastErr   string
@@ -89,7 +90,7 @@ func Open(dir string) (*Store, error) {
 	}
 	os.Chmod(abs, 0o700) // 目录可能是事先建好的：收紧权限，里面有令牌和任务日志
 	removeTempFiles(abs)
-	s := &Store{dir: abs, lock: lock, runs: map[string]*Run{}, writes: map[string]*writeState{}}
+	s := &Store{dir: abs, lock: lock, runs: map[string]*Run{}, scheduled: make(map[scheduleKey]string), writes: map[string]*writeState{}}
 	s.load()
 	return s, nil
 }
@@ -152,6 +153,7 @@ func (s *Store) load() {
 			}
 			removeTempFiles(dir)
 			s.runs[run.ID] = run
+			s.indexSchedule(run)
 		}
 	}
 }
@@ -264,6 +266,7 @@ func (s *Store) CreateRun(run *Run, definition []byte) error {
 	}
 	s.mu.Lock()
 	s.runs[run.ID] = run.Clone()
+	s.indexSchedule(run)
 	s.mu.Unlock()
 	return nil
 }
@@ -387,6 +390,25 @@ func (s *Store) Health() (ok bool, lastErr string, at time.Time) {
 	return false, s.lastErr, s.lastErrAt
 }
 
+type scheduleKey struct {
+	workflowID string
+	at         time.Time
+}
+
+func (s *Store) indexSchedule(r *Run) {
+	if r.ScheduledAt != nil && (r.Trigger == TriggerSchedule || r.Trigger == TriggerCatchup) {
+		s.scheduled[scheduleKey{r.WorkflowID, r.ScheduledAt.UTC()}] = r.ID
+	}
+}
+
+// Scheduled 查找已经落盘的调度，覆盖入队成功后、清除待处理标记前的崩溃窗口。
+func (s *Store) Scheduled(workflowID string, at time.Time) (*Run, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	id, ok := s.scheduled[scheduleKey{workflowID, at.UTC()}]
+	return s.runs[id], ok
+}
+
 // Get 返回运行的快照；调用方不得修改它。
 func (s *Store) Get(id string) (*Run, bool) {
 	s.mu.RLock()
@@ -477,6 +499,12 @@ func (s *Store) Delete(id string) error {
 	s.mu.Lock()
 	run, ok := s.runs[id]
 	ws := s.writes[id]
+	if ok && run.ScheduledAt != nil {
+		key := scheduleKey{run.WorkflowID, run.ScheduledAt.UTC()}
+		if s.scheduled[key] == id {
+			delete(s.scheduled, key)
+		}
+	}
 	delete(s.runs, id)
 	delete(s.writes, id)
 	s.mu.Unlock()
