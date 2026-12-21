@@ -154,3 +154,28 @@ def test_weighted_quantile_matches_expanded_list():
         flat = [v for v, c in groups for _ in range(c)]
         for pct in (0, 10, 25, 50, 75, 90, 100):
             assert profile._weighted_quantile(groups, len(flat), pct) == pytest.approx(percentile_of_sorted(flat, pct))
+
+
+def test_profile_does_not_depend_on_index_order_or_first_20000_text_groups():
+    import sqlite3
+    conn = sqlite3.connect(":memory:")
+    try:
+        conn.executescript("CREATE TABLE nums(x INTEGER); INSERT INTO nums VALUES(1),(2),(3),(10);"
+                           "CREATE INDEX descending ON nums(x DESC); CREATE TABLE codes(x TEXT);")
+        n = profile.compute_profile(conn, "nums", [{"name": "x", "type": "integer"}])["columns"][0]
+        assert (n["min"], n["q1"], n["q3"], n["max"]) == (1, 1.75, 4.75, 10)
+        conn.executemany("INSERT INTO codes VALUES (?)", ((str(i),) for i in range(10000, 30000)))
+        conn.executemany("INSERT INTO codes VALUES (?)", [("other",)] * 80000)
+        c = profile.compute_profile(conn, "codes", [{"name": "x", "type": "text"}])["columns"][0]
+        assert "mostly_number" not in {w["code"] for w in c["warnings"]}
+    finally:
+        conn.close()
+
+
+def test_compact_numeric_groups_preserve_64bit_values_in_mixed_columns():
+    for values in ([1, 2, 3], [0.1, 2.0], [-(2**63), 0.5, 2**63 - 1], [0.5, 2**63 - 1]):
+        groups = profile._NumericGroups()
+        for v in values:
+            groups.append(v, 3)
+        assert list(groups) == [(v, 3) for v in values]
+        assert [type(v) for v, _ in groups] == list(map(type, values))

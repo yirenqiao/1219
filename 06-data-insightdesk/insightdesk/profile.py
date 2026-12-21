@@ -11,6 +11,7 @@ import json
 import math
 import sqlite3
 import time
+from array import array
 
 from . import db as dbm
 from . import infer
@@ -19,6 +20,30 @@ from .errors import AppError
 TOP_N = 10
 HIST_BINS = 20
 MAX_DUP_CHECK_COLUMNS = 300
+
+
+class _NumericGroups:
+    """按值升序存放分组。纯整数或纯浮点列每组仅需两个 64 位数。"""
+
+    def __init__(self):
+        self.values = array("q")
+        self.counts = array("Q")
+
+    def append(self, value, count):
+        if isinstance(self.values, array):
+            if not self.values and isinstance(value, float):
+                self.values = array("d")
+            elif (self.values.typecode == "d") != isinstance(value, float):
+                # 混合类型保留原值，避免将 64 位整数转为浮点数丢精度。
+                self.values = list(self.values)
+        self.values.append(value)
+        self.counts.append(count)
+
+    def __iter__(self):
+        return zip(self.values, self.counts)
+
+    def __len__(self):
+        return len(self.counts)
 
 
 def _weighted_quantile(groups, total: int, p: float):
@@ -42,8 +67,7 @@ def _weighted_quantile(groups, total: int, p: float):
     return lo_v + (hi_v - lo_v) * (k - lo_i)
 
 
-def _numeric_stats(groups, total: int) -> dict:
-    """groups: 升序的 (数值, 次数) 列表。"""
+def _numeric_stats(groups: _NumericGroups, total: int) -> dict:
     mean = 0.0
     try:
         s = math.fsum(v * c for v, c in groups)
@@ -55,7 +79,7 @@ def _numeric_stats(groups, total: int) -> dict:
     q1 = _weighted_quantile(groups, total, 25)
     med = _weighted_quantile(groups, total, 50)
     q3 = _weighted_quantile(groups, total, 75)
-    lo, hi = groups[0][0], groups[-1][0]
+    lo, hi = groups.values[0], groups.values[-1]
     out = {"min": lo, "max": hi, "mean": mean, "sum": s, "stddev": std, "q1": q1, "median": med, "q3": q3}
     # IQR 离群值：落在 [Q1 - 1.5·IQR, Q3 + 1.5·IQR] 之外
     outliers = 0
@@ -85,10 +109,10 @@ def _numeric_stats(groups, total: int) -> dict:
 
 def profile_column(conn, table: str, col: dict, row_count: int, deadline: float) -> dict:
     name, typ = col["name"], col["type"]
-    cur = conn.execute("SELECT %s, count(*) FROM %s GROUP BY 1" % (dbm.qi(name), dbm.qi(table)))
+    cur = conn.execute("SELECT %s, count(*) FROM %s GROUP BY 1 ORDER BY 1 ASC" % (dbm.qi(name), dbm.qi(table)))
     nulls = 0
     distinct = 0
-    numeric: list = []      # (值, 次数)，SQLite 保证数值在文本之前且升序
+    numeric = _NumericGroups()
     text_count = 0          # 文本取值的行数
     text_min = text_max = None
     top: list = []          # 小顶堆 (次数, 序号, 值)
@@ -118,7 +142,7 @@ def profile_column(conn, table: str, col: dict, row_count: int, deadline: float)
             if isinstance(v, (int, float)):
                 if isinstance(v, float) and not math.isfinite(v):
                     continue
-                numeric.append((v, c))
+                numeric.append(v, c)
             elif isinstance(v, str):
                 text_count += c
                 if text_min is None:
@@ -132,7 +156,7 @@ def profile_column(conn, table: str, col: dict, row_count: int, deadline: float)
                     empty_strings += c
                 elif v[0].isspace() or v[-1].isspace():
                     spaces += c
-                if typ == "text" and looks_checked < 20000:
+                if typ == "text":
                     looks_checked += 1
                     kind = infer.classify_value(v)
                     if kind in looks:
@@ -146,7 +170,7 @@ def profile_column(conn, table: str, col: dict, row_count: int, deadline: float)
                 for c, _s, v in sorted(top, key=lambda x: (-x[0], -x[1]))],
         "warnings": [],
     }
-    numeric_total = sum(c for _v, c in numeric)
+    numeric_total = sum(numeric.counts)
     if typ in ("integer", "real", "boolean") and numeric:
         out.update(_numeric_stats(numeric, numeric_total))
     elif typ in ("date", "datetime") and text_min is not None:
@@ -220,13 +244,14 @@ def compute_profile(conn, table: str, columns: list[dict], import_info: dict | N
 
 def dataset_version_key(meta, row) -> str:
     """画像缓存的键：表用自身版本号；视图还要带上所依赖数据集的版本。"""
+    version = "v2:" + str(row["version"])
     if row["kind"] != "view":
-        return str(row["version"])
+        return version
     try:
         deps = json.loads(row["depends"] or "[]")
     except ValueError:
         deps = []
-    parts = [str(row["version"])]
+    parts = [version]
     for d in sorted(deps):
         r = meta.execute("SELECT version FROM datasets WHERE table_name = ?", (d,)).fetchone()
         parts.append("%s:%s" % (d, r["version"] if r else "x"))

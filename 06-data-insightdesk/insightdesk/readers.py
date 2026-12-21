@@ -285,7 +285,8 @@ CsvSource.progress = _csv_progress
 def _flatten(obj: dict, prefix: str = "", depth: int = 0, out: dict | None = None) -> dict:
     out = {} if out is None else out
     for k, v in obj.items():
-        key = prefix + str(k)
+        # 路径分隔符与字段名内的点号必须可区分，跨行也使用相同映射。
+        key = prefix + str(k).replace("\\", "\\\\").replace(".", "\\.")
         if isinstance(v, dict) and depth < 2 and v:
             _flatten(v, key + ".", depth + 1, out)
         elif isinstance(v, (dict, list)):
@@ -299,14 +300,14 @@ def iter_json_array(f, chunk_size: int = 1 << 20, max_element: int = 64 << 20):
     """流式遍历顶层 JSON 数组的元素：分块读入，用 raw_decode 逐个切出元素。"""
     dec = json.JSONDecoder()
     buf, pos, eof = "", 0, False
-    started = False
+    state = "start"
     ws = " \t\r\n"
     while True:
         while pos < len(buf) and buf[pos] in ws:
             pos += 1
         if pos >= len(buf):
             if eof:
-                if not started:
+                if state == "done":
                     return
                 raise ValueError("unexpected end of JSON array")
             more = f.read(chunk_size)
@@ -314,19 +315,32 @@ def iter_json_array(f, chunk_size: int = 1 << 20, max_element: int = 64 << 20):
             buf, pos = buf[pos:] + more, 0
             continue
         ch = buf[pos]
-        if not started:
+        if state == "start":
             if ch != "[":
                 raise ValueError("expected '['")
-            started, pos = True, pos + 1
+            state, pos = "first", pos + 1
             continue
-        if ch == ",":
-            pos += 1
+        if state == "done":
+            raise ValueError("unexpected data after JSON array")
+        if ch == "]" and state in ("first", "separator"):
+            state, pos = "done", pos + 1
             continue
-        if ch == "]":
-            return
+        if state == "separator":
+            if ch != ",":
+                raise ValueError("expected ',' or ']'")
+            state, pos = "value", pos + 1
+            continue
+        if ch in ",]":
+            raise ValueError("expected JSON array element")
         try:
             obj, end = dec.raw_decode(buf, pos)
-            complete = end < len(buf) or eof  # 末尾的数字可能被分块截断，必须看到后继字符
+            # raw_decode 在小数点或指数被分块截断时会先返回整数部分。
+            complete = eof or end < len(buf)
+            if end < len(buf) and buf[end] not in ws + ",]":
+                if not eof and len(buf) - end <= 2 and re.fullmatch(r"\.|[eE][+-]?", buf[end:]):
+                    complete = False
+                else:
+                    raise ValueError("expected delimiter after JSON value")
         except json.JSONDecodeError:
             if eof:
                 raise
@@ -338,8 +352,10 @@ def iter_json_array(f, chunk_size: int = 1 << 20, max_element: int = 64 << 20):
             eof = not more
             buf, pos = buf[pos:] + more, 0
             continue
+        if end - pos > max_element:
+            raise ValueError("JSON element too large")
         yield obj
-        pos = end
+        state, pos = "separator", end
 
 
 class JsonSource(Source):
@@ -365,7 +381,8 @@ class JsonSource(Source):
             elif head[0] == "[":
                 mode = "array"
             elif head[0] == "{":
-                mode = "lines" if self._first_line_is_object(head) else "wrapped"
+                # 超过包装对象上限时沿用逐行解析，避免为格式探测加载整个大对象。
+                mode = "lines" if self._has_multiple_records(head) else "wrapped"
             else:
                 raise AppError("json_parse_error", detail="expected '[' or '{'")
         self.mode = mode
@@ -399,12 +416,23 @@ class JsonSource(Source):
         self.options = {"encoding": enc, "json_mode": mode}
         self.check_width()
 
+    def _has_multiple_records(self, head: str) -> bool:
+        """单行对象也可能包装数组。只在首行是完整对象且还有记录时推断 JSON Lines。"""
+        if os.path.getsize(self.path) > MAX_WRAPPED_JSON:
+            return self._first_line_is_object(head)
+        with open(self.path, encoding=ENCODINGS[self.encoding], errors="replace") as f:
+            for line in f:
+                first = line.lstrip("\ufeff").strip()
+                if not first:
+                    continue
+                return self._first_line_is_object(first) and any(line.strip() for line in f)
+        return False
+
     @staticmethod
-    def _first_line_is_object(head: str) -> bool:
-        line, _, rest = head.partition("\n")
+    def _first_line_is_object(text: str) -> bool:
         try:
-            return isinstance(json.loads(line), dict) and (rest.strip() != "" or True)
-        except ValueError:
+            return isinstance(json.loads(text.partition("\n")[0]), dict)
+        except (ValueError, RecursionError):
             return False
 
     def _records(self):
