@@ -555,3 +555,20 @@ fn failed_manifest_rewrite_keeps_using_the_old_one() {
     let left: Vec<String> = std::fs::read_dir(d.path()).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).filter(|n| n.starts_with("MANIFEST-") || n.ends_with(".tmp")).collect();
     assert_eq!(left.len(), 1, "不应残留半成品：{left:?}");
 }
+
+#[test]
+fn key_only_scan_shares_snapshot_and_visibility_with_regular_scan() {
+    let dir = TempDir::new("keyscan");
+    let db = Db::open(dir.path(), small_opts()).unwrap();
+    db.put(b"a", &[42; 8192]).unwrap();
+    db.put(b"b", b"old").unwrap();
+    db.put(b"c", b"outside").unwrap();
+    db.flush().unwrap();
+    db.delete(b"b").unwrap();
+    let snap = db.snapshot();
+    db.delete(b"a").unwrap();
+    let mut it = snap.iter(b"a", Some(b"c"));
+    assert_eq!(it.next_key().unwrap(), Some((b"a".to_vec(), 0)));
+    assert_eq!(it.next_key().unwrap(), None);
+    assert_eq!(snap.get(b"a").unwrap().unwrap().value.len(), 8192);
+}

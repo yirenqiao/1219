@@ -547,6 +547,15 @@ impl DbIter {
     /// 下一个存活的 (键, 值, 过期时间)。
     #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Result<Option<Item>> {
+        self.next_inner(true)
+    }
+
+    /// 沿同一快照前进，只复制键，仍检查版本、删除标记和过期时间。
+    pub fn next_key(&mut self) -> Result<Option<(Vec<u8>, u64)>> {
+        Ok(self.next_inner(false)?.map(|(key, _, expire)| (key, expire)))
+    }
+
+    fn next_inner(&mut self, copy_value: bool) -> Result<Option<Item>> {
         if self.done {
             return Ok(None);
         }
@@ -576,7 +585,7 @@ impl DbIter {
                 let (expire, v) =
                     decode_value(self.merged.value()).ok_or_else(|| Error::corruption("err.corrupt.sst_content", vec![("file", "?".to_string()), ("detail", "value encoding".to_string())]))?;
                 if expire == 0 || expire > self.now {
-                    out = Some((v.to_vec(), expire));
+                    out = Some((if copy_value { v.to_vec() } else { Vec::new() }, expire));
                 }
             }
             // 跳过这个用户键剩下的旧版本
