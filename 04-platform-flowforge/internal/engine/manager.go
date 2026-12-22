@@ -187,6 +187,12 @@ func (m *Manager) enqueue(run *store.Run, def *workflow.Workflow) (*store.Run, e
 		m.mu.Unlock()
 		return nil, i18n.E("shutting_down")
 	}
+	if run.ScheduledAt != nil && (run.Trigger == store.TriggerSchedule || run.Trigger == store.TriggerCatchup) {
+		if existing, ok := m.store.Scheduled(run.WorkflowID, *run.ScheduledAt); ok {
+			m.mu.Unlock()
+			return existing, nil
+		}
+	}
 	if def.Concurrency == workflow.ConcurrencySkip && m.busyLocked(def.ID) {
 		m.mu.Unlock()
 		return nil, i18n.E("run_skipped", "id", def.ID)

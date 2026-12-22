@@ -249,3 +249,31 @@ def test_format_detection(tmp_path):
     assert readers.detect_format("noext", write(tmp_path, "a", '[{"a":1}]')) == "json"
     assert readers.detect_format("noext", write(tmp_path, "b", b"PK\x03\x04rest", "wb")) == "xlsx"
     assert readers.detect_format("noext", write(tmp_path, "c", "a,b\n")) == "csv"
+
+
+def test_wrapped_json_is_independent_of_layout(tmp_path):
+    doc = {"data": [{"id": 1}, {"id": 2}]}
+    for indent in (None, 2):
+        path = write(tmp_path, "data.json", json.dumps(doc, indent=indent) + "\n")
+        assert rows_of(readers.JsonSource(path)) == [[1], [2]]
+    path = write(tmp_path, "single.jsonl", json.dumps(doc))
+    assert readers.JsonSource(path, filename="single.jsonl").mode == "lines"
+
+
+def test_json_paths_preserve_literal_dots_and_backslashes(tmp_path):
+    data = [{"user.id": 12, "user": {"id": 34}}, {"user": {"id": 42}}, {r"user\.id": 56}]
+    src = readers.JsonSource(write(tmp_path, "data.json", json.dumps(data)))
+    assert src.header == [r"user\.id", "user.id", r"user\\\.id"]
+    assert rows_of(src) == [[12, 34, None], [None, 42, None], [None, None, 56]]
+
+
+@pytest.mark.parametrize("text", ["[1 2]", "[,1]", "[1,]", "[1,,2]", "[1][2]", "[{} {}]", "[1] garbage"])
+def test_streaming_array_rejects_bad_separators_and_trailing_data(text):
+    for size in (1, 100):
+        with pytest.raises(ValueError):
+            list(readers.iter_json_array(io.StringIO(text), chunk_size=size))
+
+
+def test_streaming_numbers_split_inside_decimals_and_exponents():
+    for size in range(1, 10):
+        assert list(readers.iter_json_array(io.StringIO("[1.5,2e-3,-4.0E+2]"), chunk_size=size)) == [1.5, .002, -400]

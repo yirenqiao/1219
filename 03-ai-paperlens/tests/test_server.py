@@ -207,9 +207,11 @@ def test_garbage_requests_do_not_kill_the_server(web):
 
 
 def test_library_changes_are_picked_up_without_restart(web):
+    assert web("GET", "/api/papers")[1]["total"] == 3
     assert web("GET", "/api/info")[1]["papers"] == 3
     time.sleep(0.02)
     assert main(["--corpus", str(web.library), "add", "--title", "Freshly added paper on wavelets", "--id", "new1"]) == 0
+    assert "new1" in {p["id"] for p in web("GET", "/api/papers")[1]["papers"]}
     assert web("GET", "/api/info")[1]["papers"] == 4
     assert web("GET", "/api/search?q=wavelets")[1]["results"][0]["id"] == "new1"
     web.library.write_text("{broken", encoding="utf-8")          # 库文件被写坏：返回本地化错误，而不是 500 / 崩溃

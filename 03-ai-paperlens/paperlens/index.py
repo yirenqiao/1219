@@ -4,6 +4,7 @@ from __future__ import annotations
 import difflib
 import math
 from collections import Counter, defaultdict
+from functools import cached_property
 
 from .i18n import t
 from .library import DEFAULT_CORPUS, Paper, load_corpus  # noqa: F401  （对外保持旧的导入路径）
@@ -38,6 +39,11 @@ class Index:
                 self.weights[term].append((i, w))
         self._pos = {p.id: i for i, p in enumerate(papers)}
         self._ids = {p.id for p in papers}
+
+    @cached_property
+    def newest_first(self) -> tuple[Paper, ...]:
+        """索引重建时缓存随之失效，命令行检索无须预先排序。"""
+        return tuple(sorted(self.papers, key=lambda p: (-(p.year or 0), p.id)))
 
     def _tfidf(self, tf: Counter) -> dict[str, float]:
         vec = {t: (1 + math.log(c)) * self.idf[t] for t, c in tf.items() if t in self.idf}

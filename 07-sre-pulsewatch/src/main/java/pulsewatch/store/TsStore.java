@@ -48,6 +48,24 @@ public final class TsStore implements Closeable {
                 if (hour[i] >= fromH && hour[i] < toH) { out[0] += count[i]; out[1] += up[i]; }
             }
         }
+        // 与 sum 的边界一致，两个端点所在的小时都参与统计。
+        synchronized void windows(long endHour, long[][] out) {
+            long checks = 0, available = 0;
+            int window = 0;
+            for (int age = 0; age <= 30 * 24; age++) {
+                long h = endHour - age;
+                int i = (int) Math.floorMod(h, (long) RING_HOURS);
+                if (hour[i] == h) {
+                    checks += count[i];
+                    available += up[i];
+                }
+                if (age == 24 || age == 7 * 24 || age == 30 * 24) {
+                    out[window][0] = checks;
+                    out[window][1] = available;
+                    window++;
+                }
+            }
+        }
         synchronized long[] at(long h) {
             int i = (int) Math.floorMod(h, (long) RING_HOURS);
             return hour[i] == h ? new long[] {count[i], up[i]} : null;
@@ -305,6 +323,14 @@ public final class TsStore implements Closeable {
     public double uptime(long monitorId, long from, long to) {
         long[] s = uptimeCounts(monitorId, from, to);
         return s[0] == 0 ? Double.NaN : (double) s[1] / s[0];
+    }
+
+    /** 同一快照下最近 24 小时、7 天、30 天各自的 {检查次数, 可用次数}。 */
+    public long[][] uptimeWindows(long monitorId, long now) {
+        long[][] out = new long[3][2];
+        HourRing r = rings.get(monitorId);
+        if (r != null) r.windows(Math.floorDiv(now, HOUR), out);
+        return out;
     }
 
     /** 返回 {检查次数, 可用次数}。 */

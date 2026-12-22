@@ -536,7 +536,12 @@ test('50 MB 的日志：打开迅速、页面内存受控、可加载更早内�
 
 test('实时跟随一个持续输出的任务：窗口内容有上限、自动滚动可关', async (t) => {
   if (await unavailable(t)) return;
-  writeWorkflow('chatty.json', { id: 'chatty', tasks: [{ id: 'talk', command: `awk 'BEGIN { for (i = 0; i < 60000; i++) { printf "%07d ${'y'.repeat(72)}\\n", i; if (i % 3000 == 0) system("sleep 0.05") } print "CHATTY-END" }'` }] });
+  // 等页面接上实时流再输出，避免慢机器只测到已完成任务的 256 KiB 尾部预览。
+  const ready = path.join(tmp, 'chatty-ready');
+  writeWorkflow('chatty.json', { id: 'chatty', env: { READY: ready }, tasks: [{ id: 'talk', command: `
+    echo CHATTY-START
+    while [ ! -f "$READY" ]; do sleep 0.1; done
+    awk 'BEGIN { for (i = 0; i < 60000; i++) { printf "%07d ${'y'.repeat(72)}\\n", i; if (i % 3000 == 0) system("sleep 0.05") } print "CHATTY-END" }'` }] });
   let triggered;
   for (let i = 0; i < 50; i++) {
     triggered = await api('POST', '/api/workflows/chatty/trigger', {});
@@ -545,13 +550,18 @@ test('实时跟随一个持续输出的任务：窗口内容有上限、自动�
   }
   assert.equal(triggered.status, 201, '新写入的工作流文件应被热加载');
   await page.goto(base + `/#/runs/${triggered.data.run.id}`);
+  try {
+    await page.waitForFunction(() => document.querySelector('pre.log')?.textContent.includes('CHATTY-START'));
+  } finally {
+    fs.writeFileSync(ready, '');
+  }
   await page.waitForFunction(() => document.querySelector('pre.log') && document.querySelector('pre.log').textContent.includes('CHATTY-END'), null, { timeout: 30000 });
   const state = await page.evaluate(() => {
     const pre = document.querySelector('pre.log');
     return { chars: pre.textContent.length, atBottom: pre.scrollHeight - pre.scrollTop - pre.clientHeight < 40, follow: document.querySelector('#log-follow').checked, nodes: pre.childNodes.length };
   });
   assert.ok(state.chars <= 2000000, `窗口里的字符数应有上限: ${state.chars}`);
-  assert.ok(state.chars > 1000000, `不应丢掉太多内容: ${state.chars}`);
+  assert.ok(state.chars >= 1500000, `不应丢掉太多内容: ${state.chars}`);
   assert.ok(state.atBottom && state.follow, '默认应自动滚动到底部');
   assert.match(await page.locator('#log-card .log-note').innerText(), /只保留最近的部分/);
   // 向上滚动后自动滚动关闭

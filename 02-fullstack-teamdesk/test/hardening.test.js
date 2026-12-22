@@ -509,7 +509,7 @@ test('乐观锁：并发 PATCH 同一版本，恰好一个成功', async () => {
   } finally { await s.stop(); }
 });
 
-test('评论删除（作者或管理员）与工单活动记录；工单号被复用时不串历史', async () => {
+test('评论删除（作者或管理员）与工单活动记录；删除后不复用工单号', async () => {
   const s = await start();
   try {
     const admin = await s.register('admin@x.io', 'Admin');
@@ -534,11 +534,14 @@ test('评论删除（作者或管理员）与工单活动记录；工单号被�
     assert.deepEqual(detail.history[3].detail.priority, { from: 'medium', to: 'urgent' });
     assert.deepEqual(detail.history[3].detail.due_date, { from: null, to: '2030-01-01' });
 
-    // SQLite 会复用被删除的最大 rowid：新工单不能继承旧工单的历史
+    // 删除最大编号后，新工单不能接受旧页面的写入
     assert.equal((await s.call('DELETE', `/api/tickets/${other.id}`, null, bob.token)).status, 204);
-    const reused = (await s.call('POST', '/api/tickets', { title: '复用编号' }, eve.token)).data.ticket;
-    assert.equal(reused.id, other.id, '前提：编号被复用');
-    const h = (await s.call('GET', `/api/tickets/${reused.id}`, null, eve.token)).data.history;
+    const fresh = (await s.call('POST', '/api/tickets', { title: '新编号' }, eve.token)).data.ticket;
+    assert.ok(fresh.id > other.id);
+    assert.equal((await s.call('PATCH', `/api/tickets/${other.id}`,
+      { version: other.version, title: '过期编辑' }, bob.token)).status, 404);
+    assert.equal((await s.call('DELETE', `/api/tickets/${other.id}`, null, admin.token)).status, 404);
+    const h = (await s.call('GET', `/api/tickets/${fresh.id}`, null, eve.token)).data.history;
     assert.deepEqual(h.map((e) => [e.action, e.actor_name]), [['ticket.create', 'Eve']]);
     assert.deepEqual(s.errors, []);
   } finally { await s.stop(); }
@@ -819,6 +822,7 @@ test('数据库迁移：1.0.0 创建的数据库原地升级，数据保留，�
     legacy.prepare('INSERT INTO tickets (title, reporter_id, assignee_id, status) VALUES (?,?,?,?)').run('旧工单', 1, 1, 'review');
     legacy.prepare('INSERT INTO comments (ticket_id, author_id, body) VALUES (1, 1, ?)').run('旧评论');
     legacy.prepare("INSERT INTO audit_log (actor_id, action, entity, entity_id, detail) VALUES (1, 'ticket.create', 'ticket', 1, '{}')").run();
+    legacy.exec("INSERT INTO audit_log (action, entity, entity_id) VALUES ('ticket.delete','ticket',42)");
     assert.equal(legacy.prepare('PRAGMA user_version').get().user_version, 0);
     legacy.close();
 
@@ -839,6 +843,10 @@ test('数据库迁移：1.0.0 创建的数据库原地升级，数据保留，�
     assert.equal(detail.ticket.title, '旧工单');
     assert.equal(detail.ticket.due_date, null);
     assert.equal(detail.comments[0].body, '旧评论');
+    const created = await fetch(base + '/api/tickets', { method: 'POST', headers: auth,
+      body: JSON.stringify({ title: '迁移后新建' }) });
+    assert.equal((await created.json()).ticket.id, 43);
+    assert.deepEqual(app.db.prepare('PRAGMA foreign_key_check').all(), []);
     assert.equal(detail.history.length, 1);
     const login = await fetch(base + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'old@x.io', password: PASSWORD }) });
@@ -943,5 +951,35 @@ test('静态资源：安全响应头、no-cache、目录与隐藏路径不可访
       assert.equal((await fetch(s.base + p)).status, 404, p);
     }
     assert.deepEqual(s.errors, []);
+  } finally { await s.stop(); }
+});
+
+test('游标分页期间删除第一页工单、改变优先级和新增工单不影响后续页', async () => {
+  const s = await start();
+  try {
+    const { token } = await s.register('paging@x.io');
+    s.app.db.exec("INSERT INTO tickets(title,reporter_id) VALUES ('a',1),('b',1),('c',1)");
+    const first = (await s.call('GET', '/api/tickets?before=0&limit=2', null, token)).data;
+    assert.deepEqual(first.tickets.map(t => t.id), [3, 2]);
+    await s.call('DELETE', '/api/tickets/3', null, token);
+    await s.call('PATCH', '/api/tickets/1', { priority: 'urgent', version: 1 }, token);
+    await s.call('POST', '/api/tickets', { title: 'd' }, token);
+    const last = (await s.call('GET', '/api/tickets?limit=2&before=' + first.nextBefore, null, token)).data;
+    assert.deepEqual(last.tickets.map(t => t.id), [1]);
+    assert.equal(last.nextBefore, null);
+    assert.equal((await s.call('GET', '/api/tickets?before=-1', null, token)).status, 400);
+  } finally { await s.stop(); }
+});
+
+test('CSV 导出明确标记超过两万条的筛选结果', async () => {
+  const s = await start();
+  try {
+    const { token } = await s.register('export@x.io');
+    s.app.db.exec(`WITH RECURSIVE c(n) AS (VALUES(1) UNION ALL SELECT n+1 FROM c WHERE n<20001)
+      INSERT INTO tickets(title, reporter_id) SELECT 'Ticket '||n, 1 FROM c`);
+    const r = await s.call('GET', '/api/tickets/export.csv', null, token);
+    assert.equal(r.headers.get('X-Total-Count'), '20001');
+    assert.equal(r.headers.get('X-Exported-Count'), '20000');
+    assert.equal(r.text.trim().split('\r\n').length, 20001);
   } finally { await s.stop(); }
 });

@@ -395,6 +395,20 @@ function createApp({
   router.add('GET', '/api/tickets', requireAuth, (ctx) => {
     const { clause, args } = ticketFilter(ctx);
     const limit = Math.max(queryInt(ctx.query, 'limit', 200, 500), 1);
+    // 初次同步按不可变的 id 倒序读取。新工单由事件流补齐，删除不会移动分页边界。
+    if (ctx.query.has('before')) {
+      const before = ctx.query.get('before');
+      if (!/^\d{1,15}$/.test(before)) throw new HttpError(400, 'invalid_integer', { field: 'before' });
+      let filter = clause;
+      if (Number(before)) {
+        filter += (clause ? ' AND' : ' WHERE') + ' t.id < ?';
+        args.push(Number(before));
+      }
+      const tickets = db.prepare(`${TICKET_SELECT} ${filter} ORDER BY t.id DESC LIMIT ?`).all(...args, limit + 1);
+      const more = tickets.length > limit;
+      if (more) tickets.pop();
+      return [200, { tickets, nextBefore: more ? tickets.at(-1).id : null }];
+    }
     const offset = queryInt(ctx.query, 'offset', 0, 999999999);
     const total = db.prepare(`SELECT COUNT(*) AS n FROM tickets t ${clause}`).get(...args).n;
     const tickets = db.prepare(`${TICKET_SELECT} ${clause} ${TICKET_ORDER} LIMIT ? OFFSET ?`).all(...args, limit, offset);
@@ -405,6 +419,8 @@ function createApp({
     const { clause, args } = ticketFilter(ctx);
     const lang = pickLang(ctx.req.headers['accept-language']);
     const rows = db.prepare(`${TICKET_SELECT} ${clause} ${TICKET_ORDER} LIMIT 20000`).all(...args);
+    const total = rows.length < 20000 ? rows.length
+      : db.prepare(`SELECT COUNT(*) AS n FROM tickets t ${clause}`).get(...args).n;
     const cols = ['id', 'title', 'status', 'priority', 'assignee', 'reporter', 'due_date',
       'created_at', 'updated_at', 'closed_at', 'comments', 'description'];
     const lines = [cols.map((c) => csvCell(label(lang, 'csv.' + c))).join(',')];
@@ -417,6 +433,7 @@ function createApp({
     const body = Buffer.from('\ufeff' + lines.join('\r\n') + '\r\n', 'utf8');
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     ctx.res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'text/csv; charset=utf-8',
+      'X-Total-Count': total, 'X-Exported-Count': rows.length,
       'Content-Disposition': `attachment; filename="teamdesk-tickets-${stamp}.csv"`,
       'Cache-Control': 'no-store', 'Content-Length': body.length });
     ctx.res.end(body);
@@ -452,7 +469,7 @@ function createApp({
     const ticket = getTicket(ctx.params.id);
     if (!ticket) throw new HttpError(404, 'ticket_not_found');
     const comments = db.prepare(`${COMMENT_SELECT} WHERE c.ticket_id = ? ORDER BY c.id`).all(ticket.id);
-    // 工单 id 在删除后可能被 SQLite 复用：只取本工单最近一次 ticket.create 之后的记录，
+    // 旧库曾复用工单 id：只取本工单最近一次 ticket.create 之后的记录，
     // 避免把已删除的同号旧工单的历史算到新工单头上
     const history = db.prepare(
       `SELECT a.id, a.action, a.detail, a.created_at, a.actor_id, u.name AS actor_name

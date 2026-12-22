@@ -187,3 +187,19 @@ def test_watch_subprocess_exits_cleanly_on_signal(tmp_path, sig):
         if proc.poll() is None:
             proc.kill()
     assert proc.returncode == 0 and "Stopped: 1 lines processed" in err and "Traceback" not in err
+
+
+@pytest.mark.parametrize("from_start", [True, False])
+def test_copytruncate_regrows_before_next_poll(tmp_path, from_start):
+    log = tmp_path / "access.log"
+    log.write_bytes(b"old1\nold2\n")
+    stream = follow(str(log), interval=0.01, from_start=from_start)
+    try:
+        if from_start:
+            assert [next(stream), next(stream)] == [b"old1\n", b"old2\n"]
+        log.write_bytes(b"new1\nnew2\nnew3\n")
+        assert next(stream) == b"new1\n"
+        assert next(stream) == b"new2\n"
+        assert next(stream) == b"new3\n"
+    finally:
+        stream.close()

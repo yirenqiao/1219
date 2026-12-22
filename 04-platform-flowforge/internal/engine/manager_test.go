@@ -638,3 +638,20 @@ func TestBusSlowSubscriberDoesNotBlock(t *testing.T) {
 		t.Error("取消订阅后计数应为 0")
 	}
 }
+
+func TestScheduledReplayUsesPersistedRun(t *testing.T) {
+	e := newEnv(t, Config{}, map[string]string{"a.json": one("a", "", "true")})
+	due := time.Now().UTC().Truncate(time.Minute)
+	run, err := e.mgr.Trigger("a", nil, store.TriggerSchedule, &due)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.wait(run.ID)
+	e.mgr.Shutdown(context.Background())
+	e.st.Close()
+	e.open(Config{})
+	again, err := e.mgr.Trigger("a", nil, store.TriggerCatchup, &due)
+	if err != nil || again.ID != run.ID || len(e.st.All()) != 1 {
+		t.Fatalf("duplicate run after restart: %+v %v", again, err)
+	}
+}

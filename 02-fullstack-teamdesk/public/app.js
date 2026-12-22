@@ -470,6 +470,12 @@ $('#btn-export').addEventListener('click', () => busy($('#btn-export'), async ()
     if (res.status === 401) { logout(t('login.expired')); return; }
     throw new Error(errorMessage(data));
   }
+  const total = Number(res.headers.get('X-Total-Count'));
+  const count = Number(res.headers.get('X-Exported-Count'));
+  if (total > count && !confirm(t('header.export_partial', { total, count }))) {
+    await res.body?.cancel();
+    return;
+  }
   const name = (/filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '') || [])[1] || 'teamdesk-tickets.csv';
   const url = URL.createObjectURL(await res.blob());
   const a = h('a', { href: url, download: name });
@@ -701,11 +707,13 @@ async function loadData() {
   try {
     const { users } = await api('GET', '/users');
     const tickets = [];
-    for (;;) {
-      const page = await api('GET', `/tickets?limit=500&offset=${tickets.length}`);
+    let before = 0;
+    do {
+      const page = await api('GET', `/tickets?limit=500&before=${before}`);
+      if (seq !== state.loadSeq || !state.user) return;
       tickets.push(...page.tickets);
-      if (page.tickets.length === 0 || tickets.length >= page.total) break;
-    }
+      before = page.nextBefore;
+    } while (before);
     if (seq !== state.loadSeq || !state.user) return;
     state.users = users;
     state.tickets = new Map(tickets.map((tk) => [tk.id, tk]));

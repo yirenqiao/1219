@@ -82,8 +82,8 @@ npm run test:e2e  # 浏览器端到端测试，需要本机可 require('playwrig
 | PATCH | `/api/users/:id/role` | 管理员。修改角色（`role`: `admin` / `member`） |
 | PATCH | `/api/users/:id/active` | 管理员。停用 / 启用（`active`: `true` / `false`） |
 | POST | `/api/users/:id/reset-password` | 管理员。重置密码，返回一次性的 `temp_password` |
-| GET | `/api/tickets` | 列表，返回 `tickets` 与 `total`。参数：`status` `priority` `assignee`（用户 id 或 `none`）`mine=1` `q` `limit`（≤500）`offset` |
-| GET | `/api/tickets/export.csv` | 按同样的筛选参数导出 CSV（最多 20000 行） |
+| GET | `/api/tickets` | 列表，返回 `tickets` 与 `total`。参数：`status` `priority` `assignee`（用户 id 或 `none`）`mine=1` `q` `limit`（≤500）`offset`。看板同步用 `before=0` 开始按编号倒序翻页，后续传入返回的 `nextBefore`，为 null 时结束 |
+| GET | `/api/tickets/export.csv` | 按同样的筛选参数导出 CSV（最多 20000 行，响应头 X-Total-Count 和 X-Exported-Count 表示匹配数和导出数，截断时界面会要求确认） |
 | POST | `/api/tickets` | 创建：`title` `description` `priority` `assignee_id` `due_date`（`YYYY-MM-DD`） |
 | GET | `/api/tickets/:id` | 详情：`ticket` `comments` `history`（活动记录）`transitions`（当前用户可流转到的状态） |
 | PATCH | `/api/tickets/:id` | 更新（必须带 `version`）：上述字段与 `status`；`due_date: null` 表示清除。非法流转返回 422 `bad_transition`（含 `from` `to` `allowed`） |
@@ -119,7 +119,7 @@ docker run -d --name teamdesk -p 3000:3000 -v teamdesk-data:/data \
 - **HTTPS**：服务本身只提供 HTTP，请放在 Nginx / Caddy 等反向代理之后终止 TLS，并设置 `TEAMDESK_TRUST_PROXY=true`。代理需要对 `/api/events` 关闭响应缓冲（服务端已发送 `X-Accel-Buffering: no`）并放宽读超时。
 - **优雅停机**：收到 `SIGTERM` / `SIGINT` 后停止接收新连接、结束事件流、等待处理中的请求完成（最长 10 秒）再退出。
 - **访问日志**：每个请求一行输出到标准输出：`时间 方法 路径 状态码 耗时`。不记录查询串、请求头、令牌和请求体。
-- **数据库升级**：表结构版本记录在 `PRAGMA user_version`，启动时自动执行尚未应用的迁移（`src/db.js` 的 `MIGRATIONS`）；1.0.0 创建的 `teamdesk.db` 可以原地升级，数据保留。升级前建议备份。数据库版本高于程序时拒绝启动。
+- **数据库升级**：表结构版本记录在 `PRAGMA user_version`，启动时自动执行尚未应用的迁移（`src/db.js` 的 `MIGRATIONS`）；1.0.0 创建的 `teamdesk.db` 可以原地升级，数据保留。第 3 版迁移会在同一事务内重建工单表和评论表，以现有工单和审计历史中最大的编号为起点，防止已删除编号被复用。升级前建议备份并留出临时空间。数据库版本高于程序时拒绝启动。
 - **备份**：数据库使用 WAL 模式，备份时用 `sqlite3 teamdesk.db ".backup backup.db"`，或停机后连同 `-wal` / `-shm` 文件一起复制。
 - **首次上线建议**：注册首个管理员后把 `TEAMDESK_ALLOW_SIGNUP` 设为 `false`。
 

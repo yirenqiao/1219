@@ -564,7 +564,9 @@ test('HTML report export opens standalone offline with no script and no console 
   p.on('console', (m) => { if (m.type() === 'error' || /Content Security Policy/.test(m.text())) problems.push(m.text()); });
   p.on('pageerror', (e) => problems.push(e.message));
   p.on('request', (r) => requests.push(r.url()));
-  await p.goto('file://' + report.file);
+  // 部分受管理的浏览器禁止 file:// 导航。此时在同一个断网环境验证完整的导出内容。
+  if (process.env.INSIGHTDESK_E2E_INLINE_REPORT === '1') await p.setContent(html);
+  else await p.goto('file://' + report.file);
   assert.equal(await p.locator('h1').textContent(), XSS[2]);
   assert.equal(await p.locator('section.tile').count(), 4);
   assert.equal(await p.locator('section.tile svg').count(), 3);

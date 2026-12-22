@@ -58,6 +58,44 @@ ALTER TABLE tickets ADD COLUMN due_date TEXT;
 CREATE INDEX IF NOT EXISTS idx_comments_ticket ON comments(ticket_id);
 CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_log(entity, entity_id);
 `,
+  // v3：工单号永不复用。先复制子表，再删除旧表，避免外键级联删除评论。
+  `
+CREATE TABLE tickets_v3 (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo','in_progress','review','done')),
+  priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low','medium','high','urgent')),
+  reporter_id INTEGER NOT NULL REFERENCES users(id),
+  assignee_id INTEGER REFERENCES users(id),
+  version INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  closed_at TEXT,
+  due_date TEXT
+);
+CREATE TABLE comments_v3 (
+  id INTEGER PRIMARY KEY,
+  ticket_id INTEGER NOT NULL REFERENCES tickets_v3(id) ON DELETE CASCADE,
+  author_id INTEGER NOT NULL REFERENCES users(id),
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+INSERT INTO tickets_v3 SELECT * FROM tickets;
+INSERT INTO comments_v3 SELECT * FROM comments;
+DROP TABLE comments;
+DROP TABLE tickets;
+ALTER TABLE tickets_v3 RENAME TO tickets;
+ALTER TABLE comments_v3 RENAME TO comments;
+CREATE INDEX idx_tickets_status ON tickets(status);
+CREATE INDEX idx_tickets_assignee ON tickets(assignee_id);
+CREATE INDEX idx_comments_ticket ON comments(ticket_id);
+-- 即使旧库已经删空，也不能重新分配审计记录里用过的编号。
+DELETE FROM sqlite_sequence WHERE name = 'tickets';
+INSERT INTO sqlite_sequence(name, seq)
+SELECT 'tickets', max(coalesce((SELECT max(id) FROM tickets), 0),
+                      coalesce((SELECT max(entity_id) FROM audit_log WHERE entity = 'ticket'), 0));
+`,
 ];
 
 const SCHEMA_VERSION = MIGRATIONS.length;

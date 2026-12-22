@@ -60,17 +60,17 @@ cd 08-compiler-lumen && ./lumen serve
 ## 测试
 
 ```bash
-(cd 01-security-logsentinel && python -m pytest -q)   # 442 项
-(cd 02-fullstack-teamdesk && npm test)                # 41 项接口测试
+(cd 01-security-logsentinel && python -m pytest -q)   # 444 项
+(cd 02-fullstack-teamdesk && npm test)                # 43 项接口测试
 (cd 02-fullstack-teamdesk && npm run test:e2e)        # 18 项浏览器端到端测试（需要 Playwright，没有则自动跳过）
 (cd 03-ai-paperlens && python -m pytest -q)           # 105 项
-(cd 04-platform-flowforge && make test)               # 142 项（含竞态检测）
+(cd 04-platform-flowforge && make test)               # 145 项（含竞态检测）
 (cd 04-platform-flowforge && make e2e)                # 16 项浏览器端到端测试
-(cd 05-database-stratadb && cargo test)               # 150 项（约 3.5 分钟，含崩溃与损坏测试）
+(cd 05-database-stratadb && cargo test)               # 151 项（约 3.5 分钟，含崩溃与损坏测试）
 (cd 05-database-stratadb && make e2e)                 # 8 项浏览器端到端测试
-(cd 06-data-insightdesk && python -m pytest -q)       # 956 项
+(cd 06-data-insightdesk && python -m pytest -q)       # 968 项
 (cd 06-data-insightdesk && node --test tests/e2e.test.js)  # 13 项浏览器端到端测试
-(cd 07-sre-pulsewatch && make test)                   # 115 项
+(cd 07-sre-pulsewatch && make test)                   # 116 项
 (cd 07-sre-pulsewatch && make e2e)                    # 26 步浏览器端到端测试
 (cd 08-compiler-lumen && make test)                   # 926 项（语言与工具 626、网页单元 211、服务器 89）
 (cd 08-compiler-lumen && make asan)                   # 用内存与未定义行为检查工具再跑一遍，600 项

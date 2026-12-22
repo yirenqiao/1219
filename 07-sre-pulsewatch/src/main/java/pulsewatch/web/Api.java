@@ -195,8 +195,6 @@ public final class Api {
 
     // ---------- 监控 ----------
 
-    private static Double nan(double d) { return Double.isNaN(d) ? null : d; }
-
     private Map<String, Object> monitorView(Map<String, Object> m, int level, long now) {
         Map<String, Object> v = new LinkedHashMap<>(m);
         MonitorDef d = new MonitorDef(m);
@@ -215,9 +213,10 @@ public final class Api {
         Map<String, Object> sm = st == null ? new MonitorState().toMap() : st.toMap();
         sm.remove("transitions");
         v.put("state", sm);
-        v.put("uptime24h", nan(app.ts.uptime(d.id, now - TsStore.DAY, now + 1)));
-        v.put("uptime7d", nan(app.ts.uptime(d.id, now - 7 * TsStore.DAY, now + 1)));
-        v.put("uptime30d", nan(app.ts.uptime(d.id, now - 30 * TsStore.DAY, now + 1)));
+        long[][] windows = app.ts.uptimeWindows(d.id, now);
+        v.put("uptime24h", uptime(windows[0]));
+        v.put("uptime7d", uptime(windows[1]));
+        v.put("uptime30d", uptime(windows[2]));
         v.put("inMaintenance", app.alerts.inMaintenance(d, now));
         return v;
     }
@@ -433,19 +432,23 @@ public final class Api {
                         "p95", total.latN == 0 ? null : (Object) total.p95)));
     }
 
+    private static Double uptime(long[] counts) {
+        return counts[0] == 0 ? null : (double) counts[1] / counts[0];
+    }
+
     private void dashboard(Ctx c) throws IOException {
         long now = app.clock.now();
         Map<String, Object> counts = Json.obj("up", 0, "down", 0, "degraded", 0, "paused", 0, "unknown", 0);
         long[][] agg = new long[3][2];
-        long[] spans = {TsStore.DAY, 7 * TsStore.DAY, 30 * TsStore.DAY};
         int total = 0;
         for (MonitorDef d : app.engine.allDefs()) {
             total++;
             MonitorState st = app.engine.state(d.id);
             String s = st == null ? "unknown" : st.status;
             counts.merge(s, 1, (a, b) -> (Integer) a + (Integer) b);
-            for (int i = 0; i < 3; i++) {
-                long[] u = app.ts.uptimeCounts(d.id, now - spans[i], now + 1);
+            long[][] windows = app.ts.uptimeWindows(d.id, now);
+            for (int i = 0; i < windows.length; i++) {
+                long[] u = windows[i];
                 agg[i][0] += u[0];
                 agg[i][1] += u[1];
             }
@@ -464,9 +467,9 @@ public final class Api {
         }
         c.ok(Json.obj("total", total, "counts", counts, "openIncidents", open, "recentIncidents", recent,
                 "activeMaintenance", maint,
-                "uptime24h", agg[0][0] == 0 ? null : (Object) ((double) agg[0][1] / agg[0][0]),
-                "uptime7d", agg[1][0] == 0 ? null : (Object) ((double) agg[1][1] / agg[1][0]),
-                "uptime30d", agg[2][0] == 0 ? null : (Object) ((double) agg[2][1] / agg[2][0])));
+                "uptime24h", uptime(agg[0]),
+                "uptime7d", uptime(agg[1]),
+                "uptime30d", uptime(agg[2])));
     }
 
     // ---------- 事件 ----------

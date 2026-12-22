@@ -13,6 +13,11 @@ pub trait Store {
     fn put(&mut self, key: &[u8], value: &[u8], expire: u64);
     fn del(&mut self, key: &[u8]);
     fn scan(&mut self, start: &[u8], end: Option<&[u8]>, f: &mut ScanFn) -> Result<()>;
+
+    // 事务必须合并未提交的写入。普通快照则可省去值的复制。
+    fn scan_keys(&mut self, start: &[u8], end: Option<&[u8]>, f: &mut dyn FnMut(&[u8]) -> bool) -> Result<()> {
+        self.scan(start, end, &mut |key, _, _| f(key))
+    }
 }
 
 impl Store for Txn<'_> {
@@ -51,6 +56,15 @@ impl Store for ReadStore {
     }
     fn del(&mut self, _key: &[u8]) {
         debug_assert!(false, "只读视图上不会执行写命令");
+    }
+    fn scan_keys(&mut self, start: &[u8], end: Option<&[u8]>, f: &mut dyn FnMut(&[u8]) -> bool) -> Result<()> {
+        let mut it = self.snap.iter(start, end);
+        while let Some((key, _)) = it.next_key()? {
+            if !f(&key) {
+                break;
+            }
+        }
+        Ok(())
     }
     fn scan(&mut self, start: &[u8], end: Option<&[u8]>, f: &mut ScanFn) -> Result<()> {
         let mut it = self.snap.iter(start, end);
@@ -640,7 +654,7 @@ pub fn run(name: &str, args: &[Vec<u8>], st: &mut dyn Store, cx: &Ctx) -> Result
             let mut out = Vec::new();
             let mut budget = Budget::new(cx.output_limit);
             let mut over = false;
-            st.scan(&prefix, end.as_deref(), &mut |k, _, _| {
+            st.scan_keys(&prefix, end.as_deref(), &mut |k| {
                 if glob_match(pattern, k) {
                     if !budget.take(k.len()) {
                         over = true;
@@ -658,7 +672,7 @@ pub fn run(name: &str, args: &[Vec<u8>], st: &mut dyn Store, cx: &Ctx) -> Result
         }
         "dbsize" => {
             let mut n = 0i64;
-            st.scan(b"", None, &mut |_, _, _| {
+            st.scan_keys(b"", None, &mut |_| {
                 n += 1;
                 true
             })?;
@@ -715,13 +729,15 @@ pub fn run(name: &str, args: &[Vec<u8>], st: &mut dyn Store, cx: &Ctx) -> Result
             let mut more = false;
             let mut budget = Budget::new(cx.output_limit);
             let mut over = false;
-            st.scan(&start, end.as_deref(), &mut |k, _, _| {
+            st.scan_keys(&start, end.as_deref(), &mut |k| {
                 if examined >= count {
                     more = true;
                     return false;
                 }
                 examined += 1;
-                last = Some(k.to_vec());
+                if examined == count {
+                    last = Some(k.to_vec());
+                }
                 if pattern.map(|p| glob_match(p, k)).unwrap_or(true) {
                     if !budget.take(k.len()) {
                         over = true;
@@ -766,7 +782,7 @@ pub fn run(name: &str, args: &[Vec<u8>], st: &mut dyn Store, cx: &Ctx) -> Result
             let mut budget = Budget::new(cx.output_limit);
             let mut over = false;
             if limit > 0 {
-                st.scan(&start, end.as_deref(), &mut |k, v, _| {
+                let mut collect = |k: &[u8], v: &[u8]| {
                     if !budget.take(k.len() + if keys_only { 0 } else { v.len() }) {
                         over = true;
                         return false;
@@ -777,7 +793,12 @@ pub fn run(name: &str, args: &[Vec<u8>], st: &mut dyn Store, cx: &Ctx) -> Result
                     }
                     n += 1;
                     n < limit
-                })?;
+                };
+                if keys_only {
+                    st.scan_keys(&start, end.as_deref(), &mut |k| collect(k, &[]))?;
+                } else {
+                    st.scan(&start, end.as_deref(), &mut |k, v, _| collect(k, v))?;
+                }
             }
             if over {
                 Budget::exceeded()
