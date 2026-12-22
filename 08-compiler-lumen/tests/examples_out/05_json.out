@@ -1,0 +1,15 @@
+Lumen 1.0 true
+小明 会 2 种语言：zh、en
+たろう 会 1 种语言：ja
+{"project":"Lumen","version":1.0,"stable":true,"authors":[{"name":"小明","langs":["zh","en"]},{"name":"たろう","langs":["ja"]},{"name":"Ann","langs":["en"]}],"stars":128}
+{
+  "compact": false,
+  "nested": [
+    1,
+    [
+      2,
+      3
+    ]
+  ]
+}
+解析失败：E0340 invalid JSON at position 12: unexpected character

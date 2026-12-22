@@ -1,0 +1,22 @@
+// 正则表达式与通配符（re 模块）
+let log = "2024-05-01 ERROR 磁盘已满; 2024-05-02 INFO 启动完成; 2024-05-03 ERROR 连接超时"
+
+print(re.test("ERROR", log))
+print(re.find_all("\\d{4}-\\d{2}-\\d{2}", log))
+
+let m = re.find("(\\d+)-(\\d+)-(\\d+) (\\w+)", log)
+print(m["match"], m["groups"], m["start"], m["end"])
+
+// 替换时可以用 $1、$2 引用捕获组
+print(re.replace("(\\d+)-(\\d+)-(\\d+)", log, "$3/$2/$1"))
+print(re.split("\\s*;\\s*", log))
+
+// 惰性量词、字符类与单词边界
+print(re.find("<.+?>", "<b>粗体</b>")["match"])
+print(re.find_all("\\b[a-z]{3}\\b", "the cat sat on a mat"))
+print(re.find_all("[一-龥]+", "abc中文def日本語"))
+
+// 通配符匹配
+for name in ["main.lm", "test_lexer.lm", "README.md"] {
+    print(name, re.glob("*.lm", name), re.glob("test_*", name), re.glob("[A-Z]*.md", name))
+}

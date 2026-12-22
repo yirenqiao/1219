@@ -1,0 +1,244 @@
+// 列表、map、区间
+fn test_list_basics() {
+    let xs = [1, 2, 3]
+    xs.push(4, 5)
+    assert_eq(xs, [1, 2, 3, 4, 5])
+    assert_eq(xs.pop(), 5)
+    assert_eq(xs[0], 1)
+    assert_eq(xs[-1], 4)
+    xs[0] = 10
+    xs[-1] += 1
+    assert_eq(xs, [10, 2, 3, 5])
+    assert_throws(fn() => xs[4], "E0307")
+    assert_throws(fn() => xs[-5], "E0307")
+    assert_throws(fn() { xs[9] = 1 }, "E0307")
+    assert_throws(fn() => xs["a"], "E0309")
+    assert_throws(fn() => [].pop(), "E0307")
+    assert_eq(xs.len(), 4)
+    assert_eq(len(xs), 4)
+    xs.insert(1, 99)
+    assert_eq(xs, [10, 99, 2, 3, 5])
+    assert_eq(xs.remove_at(1), 99)
+    assert_eq(xs.remove(3), true)
+    assert_eq(xs.remove(3), false)
+    assert_eq(xs, [10, 2, 5])
+    assert_eq(xs.contains(2), true)
+    assert_eq(2 in xs, true)
+    assert_eq(7 in xs, false)
+    assert_eq(xs.index_of(5), 2)
+    assert_eq(xs.index_of(7), -1)
+    assert_eq(xs.first(), 10)
+    assert_eq(xs.last(), 5)
+    assert_eq([].first(), nil)
+    xs.clear()
+    assert_eq(xs.is_empty(), true)
+}
+
+fn test_list_slices_and_copies() {
+    let xs = [0, 1, 2, 3, 4]
+    assert_eq(xs[1..3], [1, 2])
+    assert_eq(xs[1..=3], [1, 2, 3])
+    assert_eq(xs[-2..5], [3, 4])
+    assert_eq(xs[3..100], [3, 4])
+    assert_eq(xs[4..2], [])
+    assert_eq(xs.slice(2), [2, 3, 4])
+    assert_eq(xs.slice(1, -1), [1, 2, 3])
+    let ys = xs.copy()
+    ys.push(5)
+    assert_eq(xs.len(), 5)
+    assert_eq(xs + [9], [0, 1, 2, 3, 4, 9])
+    assert_eq(xs.concat([9]).len(), 6)
+    assert_eq([1, 2].extend([3]), [1, 2, 3])
+    assert_eq([1, 2, 3].reverse(), [3, 2, 1])
+    assert_eq([...xs, ...[7, 8]].len(), 7)
+    assert_eq([..."ab", ...1..3], ["a", "b", 1, 2])
+}
+
+fn test_list_functional() {
+    let xs = [1, 2, 3, 4]
+    assert_eq(xs.map(fn(x) => x * 2), [2, 4, 6, 8])
+    assert_eq(xs.filter(fn(x) => x % 2 == 0), [2, 4])
+    assert_eq(xs.reduce(fn(a, b) => a + b), 10)
+    assert_eq(xs.reduce(fn(a, b) => a + b, 100), 110)
+    assert_eq([].reduce(fn(a, b) => a + b, 0), 0)
+    assert_throws(fn() => [].reduce(fn(a, b) => a + b))
+    assert_eq(xs.find(fn(x) => x > 2), 3)
+    assert_eq(xs.find(fn(x) => x > 9), nil)
+    assert_eq(xs.find_index(fn(x) => x > 2), 2)
+    assert_eq(xs.any(fn(x) => x > 3), true)
+    assert_eq(xs.all(fn(x) => x > 3), false)
+    assert_eq(xs.count(fn(x) => x > 1), 3)
+    assert_eq(xs.flat_map(fn(x) => [x, x]), [1, 1, 2, 2, 3, 3, 4, 4])
+    assert_eq(xs.zip(["a", "b"]), [[1, "a"], [2, "b"]])
+    assert_eq(xs.sum(), 10)
+    assert_eq([1, 2.5].sum(), 3.5)
+    assert_eq([].sum(), 0)
+    assert_eq(xs.min(), 1)
+    assert_eq(xs.max(), 4)
+    assert_eq([].max(), nil)
+    assert_eq(min(3, 1, 2), 1)
+    assert_eq(max([3, 9, 2]), 9)
+    assert_eq(max("a", "b"), "b")
+    let seen = []
+    xs.each(fn(x) { seen.push(x) })
+    assert_eq(seen, xs)
+}
+
+fn test_sort() {
+    assert_eq([3, 1, 2].sort(), [1, 2, 3])
+    assert_eq(["b", "a", "中"].sort(), ["a", "b", "中"])
+    assert_eq([2.5, 1, 3].sort(), [1, 2.5, 3])
+    assert_eq([3, 1, 2].sort(fn(a, b) => b - a), [3, 2, 1])
+    assert_eq([].sort(), [])
+    assert_throws(fn() => [1, "a"].sort(), "E0321")
+    assert_throws(fn() => [nil].sort(), "E0321")
+    // 稳定性
+    let people = [["b", 1], ["a", 1], ["c", 0]]
+    people.sort(fn(x, y) => x[1] - y[1])
+    assert_eq(people, [["c", 0], ["b", 1], ["a", 1]])
+    assert_eq(["ccc", "a", "bb"].sort_by(fn(s) => s.len()), ["a", "bb", "ccc"])
+    let orig = [3, 1, 2]
+    assert_eq(sorted(orig), [1, 2, 3])
+    assert_eq(orig, [3, 1, 2])
+    let big = []
+    for i in 0..200 {
+        big.push((i * 7919) % 211)
+    }
+    let s1 = sorted(big)
+    let s2 = sorted(big, fn(a, b) => a - b)
+    assert_eq(s1, s2)
+    for i in 1..200 {
+        assert(s1[i - 1] <= s1[i])
+    }
+}
+
+fn test_map_basics() {
+    let m = {a: 1, "b c": 2, 3: "three", [1 + 1]: "two"}
+    assert_eq(m["a"], 1)
+    assert_eq(m["b c"], 2)
+    assert_eq(m[3], "three")
+    assert_eq(m[2], "two")
+    assert_eq(m[3.0], "three")
+    assert_eq(m["missing"], nil)
+    assert_eq(m.get("missing", 0), 0)
+    assert_eq(m.len(), 4)
+    m["a"] += 10
+    assert_eq(m["a"], 11)
+    m[nil] = "n"
+    m[true] = "t"
+    assert_eq(m[nil], "n")
+    assert_eq(m[true], "t")
+    assert_eq(m.has("a"), true)
+    assert_eq("a" in m, true)
+    assert_eq("zz" in m, false)
+    assert_eq(m.remove("a"), 11)
+    assert_eq(m.remove("a"), nil)
+    assert_eq(m.has("a"), false)
+    assert_throws(fn() { m[[1]] = 1 }, "E0313")
+    assert_throws(fn() => m[{}], "E0313")
+    assert_throws(fn() => {[[]]: 1}, "E0313")
+}
+
+fn test_map_order_and_iteration() {
+    let m = {}
+    for i in 0..100 {
+        m["k${i}"] = i
+    }
+    for i in 0..100 {
+        if i % 2 == 0 {
+            m.remove("k${i}")
+        }
+    }
+    assert_eq(m.len(), 50)
+    assert_eq(m.keys()[0], "k1")
+    assert_eq(m.values()[49], 99)
+    m["k0"] = "again"
+    assert_eq(m.keys()[50], "k0")
+    let ks = []
+    for k in m {
+        ks.push(k)
+    }
+    assert_eq(ks, m.keys())
+    let total = 0
+    for k, v in {x: 1, y: 2} {
+        total += v
+    }
+    assert_eq(total, 3)
+    assert_eq({a: 1}.entries(), [["a", 1]])
+    assert_eq({a: 1}.merge({b: 2}), {a: 1, b: 2})
+    assert_eq({a: 1, b: 2}.filter(fn(k, v) => v > 1), {b: 2})
+    assert_eq({a: 1}.map_values(fn(v) => v + 1), {a: 2})
+    let c = {a: [1]}.copy()
+    assert_eq(c, {a: [1]})
+    let e = {a: 1}
+    e.clear()
+    assert_eq(e.is_empty(), true)
+    e["z"] = 1
+    assert_eq(e, {z: 1})
+}
+
+fn test_ranges() {
+    assert_eq((0..5).to_list(), [0, 1, 2, 3, 4])
+    assert_eq((0..=5).len(), 6)
+    assert_eq((5..0).to_list(), [])
+    assert_eq(range(5).to_list(), [0, 1, 2, 3, 4])
+    assert_eq(range(10, 0, -3).to_list(), [10, 7, 4, 1])
+    assert_eq(range(0, 10, 4).to_list(), [0, 4, 8])
+    assert_eq(3 in 0..5, true)
+    assert_eq(5 in 0..5, false)
+    assert_eq(4 in range(0, 10, 4), true)
+    assert_eq(5 in range(0, 10, 4), false)
+    assert_eq(2.0 in 0..5, true)
+    assert_eq(2.5 in 0..5, false)
+    assert_eq("a" in 0..5, false)
+    assert_eq((1..4).map(fn(x) => x * x), [1, 4, 9])
+    assert_eq((1..10).filter(fn(x) => x % 3 == 0), [3, 6, 9])
+    assert_eq((2..8).start(), 2)
+    assert_eq((2..8).end(), 8)
+    assert_eq(str(1..3), "1..3")
+    assert_eq(len(0..1000000000000), 1000000000000)
+    assert_throws(fn() => range(0, 1, 0), "E0310")
+    assert_throws(fn() => 1.5..2, "E0301")
+    let n = 0
+    for i in 0..0 {
+        n += 1
+    }
+    assert_eq(n, 0)
+    let pairs = []
+    for i, v in 10..13 {
+        pairs.push([i, v])
+    }
+    assert_eq(pairs, [[0, 10], [1, 11], [2, 12]])
+    assert_eq((math.max_int - 2..math.max_int).to_list().len(), 2)
+}
+
+fn test_mutation_during_iteration() {
+    let xs = [1, 2, 3]
+    let seen = 0
+    for x in xs {
+        seen += 1
+        if seen < 10 {
+            xs.push(x)
+        }
+    }
+    assert_eq(seen, 12)
+    let ys = [1, 2, 3, 4]
+    let got = []
+    for y in ys {
+        got.push(y)
+        ys.clear()
+    }
+    assert_eq(got, [1])
+}
+
+fn test_self_reference_printing() {
+    let a = [1]
+    a.push(a)
+    assert_eq(str(a), "[1, [...]]")
+    let m = {}
+    m["me"] = m
+    assert_eq(str(m), "{\"me\": {...}}")
+    assert_throws(fn() => json.stringify(a), "E0341")
+    assert_throws(fn() => json.stringify(m), "E0341")
+    assert_eq(a == a, true)
+}

@@ -1,0 +1,160 @@
+// math / json / time / re
+fn test_math() {
+    assert_eq(math.sqrt(16), 4.0)
+    assert_eq(math.floor(2.7), 2)
+    assert_eq(math.ceil(2.1), 3)
+    assert_eq(math.round(2.5), 3)
+    assert_eq(math.round(-2.5), -3)
+    assert_eq(math.trunc(-2.7), -2)
+    assert_eq(math.floor(5), 5)
+    assert_eq(type(math.floor(1e30)), "float")
+    assert_eq(math.pow(2, 10), 1024.0)
+    assert_eq(abs(-3), 3)
+    assert_eq(abs(-3.5), 3.5)
+    assert_eq(math.sign(-9), -1)
+    assert_eq(math.gcd(12, 18), 6)
+    assert_eq(math.gcd(0, 5), 5)
+    assert(abs(math.sin(math.pi)) < 1e-12)
+    assert(abs(math.log(math.e) - 1) < 1e-12)
+    assert_eq(math.log2(8), 3.0)
+    assert_eq(math.log10(1000), 3.0)
+    assert_eq(math.atan2(0, 1), 0.0)
+    assert(math.is_nan(math.nan))
+    assert(math.is_nan(math.sqrt(-1)))
+    assert_eq(math.inf > 1e308, true)
+    math.seed(42)
+    let a = [math.random(), math.rand_int(1, 6)]
+    math.seed(42)
+    let b = [math.random(), math.rand_int(1, 6)]
+    assert_eq(a, b)
+    for i in 0..100 {
+        let r = math.rand_int(-2, 2)
+        assert(r >= -2 && r <= 2)
+        let f = math.random()
+        assert(f >= 0 && f < 1)
+    }
+    assert_throws(fn() => math.sqrt("x"), "E0310")
+    assert_throws(fn() => math.nope, "E0504")
+    assert_throws(fn() { math.pi = 3 }, "E0319")
+}
+
+fn test_json_roundtrip() {
+    let v = {a: [1, 2.5, -3, 1e21, true, false, nil], "中文": "值\n\"引号\"", nested: {deep: [[], {}]}}
+    let s = json.stringify(v)
+    assert_eq(json.parse(s), v)
+    assert_eq(json.stringify([1, "a", nil]), "[1,\"a\",null]")
+    assert_eq(json.stringify({}), "{}")
+    assert_eq(json.stringify([]), "[]")
+    assert_eq(json.stringify(math.nan), "null")
+    assert_eq(json.stringify({1: "x", true: 2}), "{\"1\":\"x\",\"true\":2}")
+    assert_eq(json.stringify("\u{1}"), "\"\\u0001\"")
+    assert_eq(json.stringify([1, {a: 2}], 2), "[\n  1,\n  {\n    \"a\": 2\n  }\n]")
+    assert_throws(fn() => json.stringify(fn() => 1), "E0341")
+    assert_throws(fn() => json.stringify(Error("x")), "E0341")
+}
+
+fn test_json_parse() {
+    assert_eq(json.parse(" [1, 2 , 3] "), [1, 2, 3])
+    assert_eq(json.parse("\"\\u4e2d\\u6587 \\ud83c\\udf0d \\n\""), "中文 🌍 \n")
+    assert_eq(json.parse("-0.5e1"), -5.0)
+    assert_eq(json.parse("12345678901234567890"), 12345678901234567890.0)
+    assert_eq(type(json.parse("9223372036854775807")), "int")
+    assert_eq(json.parse("null"), nil)
+    assert_eq(json.parse("{\"a\":{\"b\":[true]}}")["a"]["b"][0], true)
+    for bad in ["", "[1,]", "{\"a\"}", "01", "1.", "\"abc", "[1 2]", "tru", "{a:1}", "\"\\ud800\"", "[1] x", "\"\t\"", "nul", "-", "1e", "\"\\x\""] {
+        assert_throws(fn() => json.parse(bad), "E0340")
+    }
+    let deep = "[" * 300 + "]" * 300
+    assert_throws(fn() => json.parse(deep), "E0340")
+    let ok = "[" * 100 + "]" * 100
+    assert_eq(len(json.parse(ok)), 1)
+    assert_throws(fn() => json.parse(5), "E0310")
+}
+
+fn test_time() {
+    let t = time.now()
+    assert(t > 1600000000)
+    assert(time.millis() > 1600000000000)
+    let c = time.clock()
+    assert(time.clock() >= c)
+    assert_eq(time.format(0), "1970-01-01 00:00:00")
+    assert_eq(time.format(86400 * 365, "%Y/%m/%d"), "1971/01/01")
+    assert_eq(time.format(0, ""), "")
+    let d = time.date(1700000000)
+    assert_eq([d["year"], d["month"], d["day"], d["hour"], d["minute"], d["second"]], [2023, 11, 14, 22, 13, 20])
+    assert_throws(fn() => time.format("x"), "E0310")
+    assert_throws(fn() => time.format(1e300), "E0310")
+}
+
+fn test_regex_basics() {
+    assert_eq(re.test("^a.c$", "abc"), true)
+    assert_eq(re.test("^a.c$", "abbc"), false)
+    assert_eq(re.find("b+", "aabbbcc")["match"], "bbb")
+    assert_eq(re.find("x", "abc"), nil)
+    assert_eq(re.find("(a)(b)?(c)", "ac")["groups"], ["a", nil, "c"])
+    assert_eq(re.find_all("a|b", "cabd"), ["a", "b"])
+    assert_eq(re.find_all("\\d+", "a1b22c333"), ["1", "22", "333"])
+    assert_eq(re.find_all("a*", "baa"), ["", "aa", ""])
+    assert_eq(re.find("a{2,3}", "aaaa")["match"], "aaa")
+    assert_eq(re.find("a{2}", "aaaa")["match"], "aa")
+    assert_eq(re.find("a{2,}?", "aaaa")["match"], "aa")
+    assert_eq(re.find("a+?", "aaa")["match"], "a")
+    assert_eq(re.find("(?:ab)+", "ababx")["match"], "abab")
+    assert_eq(re.find("[^a-c]+", "abcxyz")["match"], "xyz")
+    assert_eq(re.find("[\\d.]+", "v1.25")["match"], "1.25")
+    assert_eq(re.find("\\bfoo\\b", "a foo b")["start"], 2)
+    assert_eq(re.test("\\bfoo\\b", "afoob"), false)
+    assert_eq(re.find_all("^\\w+", "ab cd\nef"), ["ab", "ef"])
+    assert_eq(re.find("a.c", "a\nc"), nil)
+    assert_eq(re.find("\\$\\d", "cost $5")["match"], "$5")
+    assert_eq(re.find("a{x", "a{x")["match"], "a{x")
+}
+
+fn test_regex_unicode() {
+    let m = re.find("世.", "你好世界")
+    assert_eq(m["match"], "世界")
+    assert_eq(m["start"], 2)
+    assert_eq(m["end"], 4)
+    assert_eq(re.find_all("[ぁ-ん]+", "これはテストです"), ["これは", "です"])
+    assert_eq(re.replace("。", "一。二。", "！"), "一！二！")
+    assert_eq(re.find_all(".", "日本").len(), 2)
+}
+
+fn test_regex_replace_split() {
+    assert_eq(re.replace("(\\w+)@(\\w+)", "a@b c@d", "$2 at $1"), "b at a d at c")
+    assert_eq(re.replace("x*", "abc", "-"), "-a-b-c-")
+    assert_eq(re.replace("a", "banana", "$$"), "b$n$n$")
+    assert_eq(re.replace("z", "abc", "y"), "abc")
+    assert_eq(re.split(",\\s*", "a, b,c"), ["a", "b", "c"])
+    assert_eq(re.split("x", "abc"), ["abc"])
+    assert_eq(re.split("", "abc"), ["abc"])
+}
+
+fn test_regex_errors_and_safety() {
+    for bad in ["(", ")", "[a", "*a", "(?<n>a)", "a{5,2}", "\\", "\\1", "[z-a]", "a{2000}"] {
+        assert_throws(fn() => re.test(bad, "x"), "E0342")
+    }
+    // 经典的灾难性回溯模式：这里不回溯，线性完成
+    assert_eq(re.test("^(a+)+$", "a" * 200 + "b"), false)
+    assert_eq(re.test("(a*)*b", "a" * 500), false)
+    assert_throws(fn() => re.test("(a{70}){70}", "a"), "E0342")
+    assert_throws(fn() => re.test(1, "a"), "E0310")
+}
+
+fn test_glob() {
+    assert_eq(re.glob("*.txt", "a.txt"), true)
+    assert_eq(re.glob("*.txt", "a.txt.bak"), false)
+    assert_eq(re.glob("a?c", "abc"), true)
+    assert_eq(re.glob("a?c", "a日c"), true)
+    assert_eq(re.glob("a?c", "ac"), false)
+    assert_eq(re.glob("[a-c]*", "bcd"), true)
+    assert_eq(re.glob("[!a-c]*", "bcd"), false)
+    assert_eq(re.glob("*", ""), true)
+    assert_eq(re.glob("", ""), true)
+    assert_eq(re.glob("a*b*c", "aXXbYYc"), true)
+    assert_eq(re.glob("a*b*c", "aXXbYY"), false)
+    assert_eq(re.glob("\\*", "*"), true)
+    assert_eq(re.glob("\\*", "x"), false)
+    assert_eq(re.glob("[", "["), true)
+    assert_eq(re.glob("*a*a*a*a*a*a*a*a*b", "a" * 60), false)
+}

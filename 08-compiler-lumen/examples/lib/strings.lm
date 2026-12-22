@@ -1,0 +1,11 @@
+// 字符串小工具
+fn _capitalize(word) {
+    if word.is_empty() {
+        return word
+    }
+    return word[0].upper() + word.slice(1)
+}
+
+fn title_case(text) {
+    return text.split().map(_capitalize).join(" ")
+}

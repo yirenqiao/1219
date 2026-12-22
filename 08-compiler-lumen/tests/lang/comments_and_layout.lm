@@ -1,0 +1,44 @@
+#!/usr/bin/env lumen
+// 注释、换行规则与续行
+/* 块注释
+   可以跨多行 */
+let total = 1 +
+    2 +
+    3 // 运算符在行尾时自动续行
+print(total)
+
+let xs = [
+    1, // 第一个
+    2,
+    3,
+]
+let m = {
+    a: 1,
+    "b": 2, /* 行内块注释 */
+    c: [
+        3,
+    ],
+}
+print(xs, m)
+
+let chained = [3, 1, 2]
+    .sort()
+    .map(fn(x) => x * 10)
+    .filter(fn(x) => x > 10)
+print(chained)
+
+fn f(
+    a,
+    b = 2,
+) {
+    return a + b
+}
+print(f(
+    1,
+))
+if total > 5 { print("big") }
+else { print("small") }
+try { throw 1 }
+catch e { print("caught", e) }
+finally { print("done") }
+print("a" /* 中间 */ + "b")

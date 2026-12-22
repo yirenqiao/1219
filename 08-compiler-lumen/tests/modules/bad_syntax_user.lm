@@ -1,0 +1,7 @@
+try {
+    import "./bad_syntax.lm"
+} catch e {
+    print(e.code)
+    print(e.message.contains("E0109"))
+}
+import "./missing_file.lm"

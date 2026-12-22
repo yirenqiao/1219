@@ -1,0 +1,10 @@
+let short = [1, 2, 3]
+let long_list = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu"]
+let long_map = {alpha: 1, beta: 2, gamma: 3, delta: 4, epsilon: 5, zeta: 6, eta: 7, theta: 8, iota: 9, kappa: 10, lam: 11}
+let nested = {name: "config", values: [100000000, 200000000, 300000000, 400000000, 500000000, 600000000, 700000000, 800000000]}
+print(some_function_with_a_long_name(first_argument_value, second_argument_value, third_argument_value, fourth_arg))
+let cb = items.map(fn(x) {
+  return x * 2
+}).filter(fn(x) => x > 2)
+let s = "a very long string literal that should never be broken across lines because strings are copied verbatim ${1 + 2}"
+let 中文列表 = ["第一个比较长的中文字符串元素", "第二个比较长的中文字符串元素", "第三个比较长的中文字符串元素", "第四个"]

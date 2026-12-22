@@ -1,0 +1,3 @@
+fn f() { return later }
+print(f())
+let later = 1

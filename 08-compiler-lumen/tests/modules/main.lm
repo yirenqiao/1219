@@ -1,0 +1,11 @@
+// 模块：导入、别名、缓存、私有名字
+import "./util.lm"
+import "./util.lm" as u2
+import "sub/shapes" as shapes
+print(util.double(21), util.VERSION, u2 == util)
+print(shapes.area({kind: "rect", w: 2, h: 3}), shapes.Circle(1).area() > 3.14)
+print(util.counter(), util.counter(), u2.counter())
+try { print(util._secret) } catch e { print(e.code) }
+try { print(util.nope) } catch e { print(e.code) }
+try { util.VERSION = 2 } catch e { print(e.code) }
+print(type(util), str(util))

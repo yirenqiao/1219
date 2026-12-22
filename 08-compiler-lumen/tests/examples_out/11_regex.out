@@ -1,0 +1,11 @@
+true
+["2024-05-01", "2024-05-02", "2024-05-03"]
+2024-05-01 ERROR ["2024", "05", "01", "ERROR"] 0 16
+01/05/2024 ERROR 磁盘已满; 02/05/2024 INFO 启动完成; 03/05/2024 ERROR 连接超时
+["2024-05-01 ERROR 磁盘已满", "2024-05-02 INFO 启动完成", "2024-05-03 ERROR 连接超时"]
+<b>
+["the", "cat", "sat", "mat"]
+["中文", "日本語"]
+main.lm true false false
+test_lexer.lm true true false
+README.md false false true

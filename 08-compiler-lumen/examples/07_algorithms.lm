@@ -1,0 +1,78 @@
+// 一组小算法：排序、二分查找、素数筛、最大公约数、斐波那契
+
+fn quick_sort(xs) {
+    if xs.len() <= 1 {
+        return xs
+    }
+    let pivot = xs[0]
+    let rest = xs[1..xs.len()]
+    let smaller = rest.filter(fn(x) => x < pivot)
+    let larger = rest.filter(fn(x) => x >= pivot)
+    return quick_sort(smaller) + [pivot] + quick_sort(larger)
+}
+
+fn binary_search(xs, target) {
+    let lo = 0
+    let hi = xs.len() - 1
+    while lo <= hi {
+        let mid = (lo + hi) / 2
+        if xs[mid] == target {
+            return mid
+        }
+        if xs[mid] < target {
+            lo = mid + 1
+        } else {
+            hi = mid - 1
+        }
+    }
+    return -1
+}
+
+fn primes_up_to(n) {
+    let sieve = []
+    for i in 0..=n {
+        sieve.push(true)
+    }
+    let out = []
+    for i in 2..=n {
+        if sieve[i] {
+            out.push(i)
+            let j = i * i
+            while j <= n {
+                sieve[j] = false
+                j += i
+            }
+        }
+    }
+    return out
+}
+
+fn gcd(a, b) {
+    while b != 0 {
+        let t = a % b
+        a = b
+        b = t
+    }
+    return a
+}
+
+fn fib(n) {
+    let a = 0
+    let b = 1
+    for i in 0..n {
+        let t = a + b
+        a = b
+        b = t
+    }
+    return a
+}
+
+let data = [38, 27, 43, 3, 9, 82, 10, 3]
+let sorted_data = quick_sort(data)
+print("排序前：", data)
+print("排序后：", sorted_data)
+print("43 的位置：", binary_search(sorted_data, 43), "；50 的位置：", binary_search(sorted_data, 50))
+print("50 以内的素数：", primes_up_to(50))
+print("gcd(1071, 462) =", gcd(1071, 462))
+print("fib(50) =", fib(50))
+print("按长度排序：", ["banana", "kiwi", "apple", "fig"].sort_by(fn(s) => s.len()))

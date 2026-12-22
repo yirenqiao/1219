@@ -1,0 +1,13 @@
+解析成功： 42
+  （已处理 "42"）
+其他错误 [E0317]：cannot convert string to int
+  （已处理 "abc"）
+字段 age 无效：年龄 999 不在合理范围内
+  （已处理 "999"）
+清理第 0 轮
+清理第 1 轮
+提前返回
+E0303 division by zero
+  at divide (examples/06_errors.lm:49:12)
+  at <main> (examples/06_errors.lm:53:5)
+

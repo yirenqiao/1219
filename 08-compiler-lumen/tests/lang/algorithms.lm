@@ -1,0 +1,81 @@
+// N 皇后、汉诺塔、矩阵乘法、字符串算法
+fn queens(n) {
+    let count = 0
+    let cols = []
+    fn ok(row, col) {
+        for r, c in cols {
+            if c == col || abs(c - col) == row - r {
+                return false
+            }
+        }
+        return true
+    }
+    fn place(row) {
+        if row == n {
+            count += 1
+            return
+        }
+        for col in 0..n {
+            if ok(row, col) {
+                cols.push(col)
+                place(row + 1)
+                cols.pop()
+            }
+        }
+    }
+    place(0)
+    return count
+}
+print((1..=7).map(queens))
+
+fn hanoi(n, from, to, via, moves) {
+    if n == 0 { return moves }
+    hanoi(n - 1, from, via, to, moves)
+    moves.push("${from}->${to}")
+    return hanoi(n - 1, via, to, from, moves)
+}
+let moves = hanoi(3, "A", "C", "B", [])
+print(moves.len(), moves.join(" "))
+
+fn matmul(a, b) {
+    let out = []
+    for i in 0..a.len() {
+        let row = []
+        for j in 0..b[0].len() {
+            let s = 0
+            for k in 0..b.len() {
+                s += a[i][k] * b[k][j]
+            }
+            row.push(s)
+        }
+        out.push(row)
+    }
+    return out
+}
+print(matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))
+
+fn is_palindrome(s) {
+    let cs = s.lower().chars().filter(fn(c) => c.is_alpha() || c.is_digit())
+    return cs == cs.copy().reverse()
+}
+print(is_palindrome("A man, a plan, a canal: Panama"), is_palindrome("上海自来水来自海上"), is_palindrome("abc"))
+
+fn collatz(n) {
+    let steps = 0
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 }
+        steps += 1
+    }
+    return steps
+}
+print(collatz(27), (1..10).map(collatz))
+
+let memo = {}
+fn fibm(n) {
+    if n < 2 { return n }
+    if memo.has(n) { return memo[n] }
+    let v = fibm(n - 1) + fibm(n - 2)
+    memo[n] = v
+    return v
+}
+print(fibm(90))

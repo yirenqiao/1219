@@ -1,0 +1,14 @@
+nil true false
+0 -1 9223372036854775807 -9223372036854775808
+1.0 0.5 -2.25 1e+100 1e-07 123456789.125 1e+20
+plain 带 "引号" ["带 \"引号\"", "换\n行", "tab\t", "\${x}"]
+[1, [2, [3, []]]] {"a": {"b": {"c": nil}}} {}
+1..5 0..4 range(0, 10, 2) range(5, 0, -1)
+<native fn print> <native fn len> <fn anonymous> <module math> <native fn math.sqrt> <class Error> Error: msg
+<class P> <P instance> [<P instance>] <native fn upper> <native fn push>
+<fn gen> <generator gen>
+no newline12
+
+"a'b" 1.0 nil [1.5, "s"]
+-0.0 1e+15 1e+16 0.30000000000000004 0.3333333333333333 1.4142135623730951
+多语言：中文 日本語 한국어 Ελληνικά 🌍

@@ -1,0 +1,57 @@
+// 异常：try / catch / finally、自定义错误类型与调用栈
+class ValidationError < Error {
+    init(field, message) {
+        super.init(message)
+        this.field = field
+    }
+}
+
+fn parse_age(text) {
+    let n = int(text)
+    if n < 0 || n > 150 {
+        throw ValidationError("age", "年龄 ${n} 不在合理范围内")
+    }
+    return n
+}
+
+for input in ["42", "abc", "999"] {
+    try {
+        print("解析成功：", parse_age(input))
+    } catch e {
+        if e is ValidationError {
+            print("字段 ${e.field} 无效：${e.message}")
+        } else {
+            print("其他错误 [${e.code}]：${e.message}")
+        }
+    } finally {
+        print("  （已处理 \"${input}\"）")
+    }
+}
+
+// finally 在 return 和 break 时也会执行
+fn cleanup_demo() {
+    for i in 0..3 {
+        try {
+            if i == 1 {
+                return "提前返回"
+            }
+        } finally {
+            print("清理第 ${i} 轮")
+        }
+    }
+    return "正常结束"
+}
+
+print(cleanup_demo())
+
+// 运行时错误同样可以捕获，并且带有调用栈
+fn divide(a, b) {
+    return a / b
+}
+
+try {
+    divide(1, 0)
+} catch e {
+    print(e.code, e.message)
+    print(e.stack)
+}

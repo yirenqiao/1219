@@ -1,0 +1,22 @@
+// map 的大量插入、查找与删除
+let m = {}
+for i in 0..300000 {
+    m[i] = i * 2
+}
+let hits = 0
+for i in 0..300000 {
+    if m[i * 3 % 300000] != nil {
+        hits += 1
+    }
+}
+for i in 0..300000 {
+    if i % 3 != 0 {
+        m.remove(i)
+    }
+}
+let words = {}
+for i in 0..200000 {
+    let k = "w${i % 5000}"
+    words[k] = words.get(k, 0) + 1
+}
+print(hits, m.len(), words.len(), words["w42"])

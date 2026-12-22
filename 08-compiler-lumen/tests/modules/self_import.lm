@@ -1,0 +1,2 @@
+import "./self_import.lm" as me
+print("unreachable")

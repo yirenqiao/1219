@@ -1,0 +1,161 @@
+// 算术、比较、位运算与整数边界
+fn test_int_arithmetic() {
+    assert_eq(1 + 2 * 3, 7)
+    assert_eq((1 + 2) * 3, 9)
+    assert_eq(7 / 2, 3)
+    assert_eq(-7 / 2, -3)
+    assert_eq(7 % 3, 1)
+    assert_eq(-7 % 3, -1)
+    assert_eq(2 ** 10, 1024)
+    assert_eq(-2 ** 2, -4)
+    assert_eq(2 ** 3 ** 2, 512)
+    assert_eq(2 ** -1, 0.5)
+    assert_eq(10 - 2 - 3, 5)
+}
+
+fn test_float_arithmetic() {
+    assert_eq(0.1 + 0.2 == 0.3, false)
+    assert_eq(1.5 * 2, 3.0)
+    assert_eq(7.0 / 2, 3.5)
+    assert_eq(1 == 1.0, true)
+    assert_eq(str(1.0), "1.0")
+    assert_eq(str(1e21), "1e+21")
+    assert_eq(str(0.1), "0.1")
+    assert_eq(str(1.0 / 0.0), "inf")
+    assert_eq(str(-1.0 / 0.0), "-inf")
+    assert(math.is_nan(0.0 / 0.0))
+    assert_eq(5.5 % 2, 1.5)
+    assert_eq(1_000_000, 1000000)
+    assert_eq(0xff, 255)
+    assert_eq(0b1010, 10)
+    assert_eq(0o17, 15)
+    assert_eq(1.5e3, 1500.0)
+}
+
+fn test_overflow_detected() {
+    let big = 9223372036854775807
+    assert_throws(fn() => big + 1, "E0304")
+    assert_throws(fn() => -big - 2, "E0304")
+    assert_throws(fn() => big * 2, "E0304")
+    assert_throws(fn() => 2 ** 64, "E0304")
+    assert_eq(2 ** 62, 4611686018427387904)
+    let min = -9223372036854775808
+    assert_eq(min, -big - 1)
+    assert_throws(fn() => min / -1, "E0304")
+    assert_eq(min % -1, 0)
+    assert_throws(fn() => -min, "E0304")
+    assert_throws(fn() => abs(min), "E0304")
+    assert_eq(math.max_int, big)
+    assert_eq(math.min_int, min)
+}
+
+fn test_division_by_zero() {
+    assert_throws(fn() => 1 / 0, "E0303")
+    assert_throws(fn() => 1 % 0, "E0303")
+    assert_eq(str(1 / 0.0), "inf")
+}
+
+fn test_bitwise() {
+    assert_eq(6 & 3, 2)
+    assert_eq(6 | 3, 7)
+    assert_eq(6 ^ 3, 5)
+    assert_eq(~0, -1)
+    assert_eq(1 << 10, 1024)
+    assert_eq(-8 >> 1, -4)
+    assert_eq(1 << 63, -9223372036854775807 - 1)
+    assert_eq(-1 >> 63, -1)
+    assert_throws(fn() => 1 << 64, "E0316")
+    assert_throws(fn() => 1 << -1, "E0316")
+    assert_throws(fn() => 1 >> 64, "E0316")
+    assert_throws(fn() => 1.5 & 1, "E0301")
+}
+
+fn test_comparison() {
+    assert(1 < 2)
+    assert(2 <= 2)
+    assert(3 > 2.5)
+    assert("a" < "b")
+    assert("abc" < "abd")
+    assert("ab" < "abc")
+    assert("中" > "a")
+    assert_throws(fn() => 1 < "a", "E0321")
+    assert_throws(fn() => nil < 1, "E0321")
+    assert(1 != 2)
+    assert(nil == nil)
+    assert(nil != false)
+    assert([1, [2, 3]] == [1, [2, 3]])
+    assert({a: 1, b: [2]} == {b: [2], a: 1})
+    assert([1] != [2])
+    assert((1..3) == (1..3))
+}
+
+fn test_logic() {
+    assert_eq(true && false, false)
+    assert_eq(nil || "x", "x")
+    assert_eq(0 || "x", 0)
+    assert_eq(nil ?? 5, 5)
+    assert_eq(false ?? 5, false)
+    assert_eq(!nil, true)
+    assert_eq(!0, false)
+    let hit = false
+    let r = false && (1 / 0)
+    assert_eq(r, false)
+    assert_eq(true || (1 / 0), true)
+}
+
+fn test_type_errors() {
+    assert_throws(fn() => 1 + "a", "E0301")
+    assert_throws(fn() => "a" - 1, "E0301")
+    assert_throws(fn() => -"a", "E0320")
+    assert_throws(fn() => ~1.5, "E0320")
+    assert_throws(fn() => nil(), "E0305")
+    assert_throws(fn() => 5.foo, "E0308")
+}
+
+fn test_conversions() {
+    assert_eq(int("42"), 42)
+    assert_eq(int(" -7 "), -7)
+    assert_eq(int("0x1F"), 31)
+    assert_eq(int(3.99), 3)
+    assert_eq(int(-3.99), -3)
+    assert_eq(int(true), 1)
+    assert_eq(int("-9223372036854775808"), math.min_int)
+    assert_throws(fn() => int("9223372036854775808"), "E0317")
+    assert_throws(fn() => int("12abc"), "E0317")
+    assert_throws(fn() => int(""), "E0317")
+    assert_throws(fn() => int(1e30), "E0317")
+    assert_throws(fn() => int(math.nan), "E0317")
+    assert_throws(fn() => int(nil), "E0317")
+    assert_eq(float("2.5"), 2.5)
+    assert_eq(float(3), 3.0)
+    assert_throws(fn() => float("abc"), "E0317")
+    assert_throws(fn() => float("0x10"), "E0317")
+    assert_eq(str(42), "42")
+    assert_eq(str(nil), "nil")
+    assert_eq(str([1, "a"]), "[1, \"a\"]")
+    assert_eq(repr("a\nb"), "\"a\\nb\"")
+    assert_eq(bool(0), true)
+    assert_eq(bool(nil), false)
+    assert_eq(type(1), "int")
+    assert_eq(type(1.0), "float")
+    assert_eq(type("s"), "string")
+    assert_eq(type([]), "list")
+    assert_eq(type({}), "map")
+    assert_eq(type(1..2), "range")
+    assert_eq(type(nil), "nil")
+    assert_eq(type(print), "function")
+    assert_eq(type(fn() => 1), "function")
+    assert_eq(type(math), "module")
+    assert_eq(type(Error), "class")
+}
+
+fn test_constant_folding_matches_runtime() {
+    let one = 1
+    let two = 2
+    assert_eq(1 + 2 * 3 - 4 / 2, one + two * 3 - 4 / two)
+    assert_eq(7 % 3 == 1, 7 % (two + one) == one)
+    assert_eq(1 << 4 | 3, one << 4 | 3)
+    assert_eq(-(3 - 5), -(3 - 5 * one))
+    assert_eq(1.5 + 2, 1.5 + two)
+    assert_eq(3 > 2 == true, true)
+}

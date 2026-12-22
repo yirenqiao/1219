@@ -1,0 +1,48 @@
+// 类、方法与单继承
+class Shape {
+    init(name) {
+        this.name = name
+    }
+
+    area() {
+        return 0
+    }
+
+    describe() {
+        return "${this.name}，面积 ${this.area()}"
+    }
+}
+
+class Rect < Shape {
+    init(w, h) {
+        super.init("矩形")
+        this.w = w
+        this.h = h
+    }
+
+    area() {
+        return this.w * this.h
+    }
+}
+
+class Square < Rect {
+    init(side) {
+        super.init(side, side)
+        this.name = "正方形"
+    }
+
+    describe() {
+        return super.describe() + "（边长 ${this.w}）"
+    }
+}
+
+let shapes = [Shape("未知图形"), Rect(3, 4), Square(5)]
+for s in shapes {
+    print(s.describe())
+}
+
+print(shapes[2] is Rect, shapes[1] is Square, type(shapes[2]))
+
+// 方法可以取出来单独使用，this 仍然绑定在原对象上
+let f = shapes[1].area
+print(f())

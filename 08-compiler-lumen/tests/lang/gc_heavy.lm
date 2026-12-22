@@ -1,0 +1,59 @@
+// 大量分配，检验 GC 在各种对象之间的正确性
+class Node {
+    init(v, next) {
+        this.v = v
+        this.next = next
+    }
+}
+
+fn build(n) {
+    let head = nil
+    for i in 0..n {
+        head = Node(i, head)
+    }
+    return head
+}
+
+fn sum(node) {
+    let t = 0
+    while node != nil {
+        t += node.v
+        node = node.next
+    }
+    return t
+}
+
+let keep = []
+let total = 0
+for round in 0..20 {
+    let list = build(200)
+    total += sum(list)
+    if round % 5 == 0 {
+        keep.push(list)
+    }
+    let m = {}
+    for i in 0..50 {
+        m["key${i}"] = [i, "v${i}", {n: i}]
+    }
+    let fs = (0..20).map(fn(i) => fn() => "c${i}" + str(m["key${i}"][0]))
+    total += fs.map(fn(f) => f().len()).sum()
+    let s = ""
+    for i in 0..30 {
+        s += chr(19968 + i)
+    }
+    total += s.len()
+}
+print(total, keep.len(), sum(keep[3]))
+
+fn gen(n) {
+    for i in 0..n {
+        yield "g${i}"
+    }
+}
+let parts = []
+for g in gen(100) {
+    parts.push(g)
+}
+print(parts.len(), parts[99], json.stringify(json.parse("[{\"a\":[1,2,{\"b\":\"c\"}]}]")))
+let words = "the quick brown fox".split().map(fn(w) => w.upper().reverse())
+print(words.sort().join("|"))

@@ -1,0 +1,17 @@
+// 被 modules_demo.lm 导入的模块：顶层的名字都会被导出（以下划线开头的除外）
+class Point {
+    init(x, y) {
+        this.x = x
+        this.y = y
+    }
+
+    length() {
+        return math.sqrt(this.x * this.x + this.y * this.y)
+    }
+}
+
+const ORIGIN = Point(0, 0)
+
+fn circle_area(r) {
+    return math.pi * r * r
+}

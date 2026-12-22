@@ -1,0 +1,113 @@
+/* Lumen Playground 样式：不使用任何外部资源 */
+:root {
+  --bg: #0f1420;
+  --panel: #171d2c;
+  --panel2: #1e2638;
+  --border: #2b3550;
+  --text: #dbe2f1;
+  --muted: #8794b0;
+  --accent: #6ea8fe;
+  --accent2: #f0b45c;
+  --err: #ff7b72;
+  --ok: #7ee787;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans Mono CJK SC", "Noto Sans Mono CJK JP", monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans CJK SC", "Noto Sans CJK JP", "Hiragino Sans", "Microsoft YaHei", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+h1 { font-size: 18px; margin: 0; font-weight: 650; white-space: nowrap; }
+h1 .logo { color: var(--accent2); }
+h1 .sub { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 4px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.field { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+select, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+select { max-width: 260px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: progress; }
+button.primary { background: #2a4d86; border-color: #3d6bb5; font-weight: 600; }
+kbd { font: 11px var(--mono); color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 4px; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
+.pane { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.pane-title, .tabs { padding: 6px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--panel2); }
+.tabs { display: flex; gap: 6px; padding: 4px 6px; }
+.tab { border: none; background: transparent; padding: 4px 10px; color: var(--muted); }
+.tab.active { color: var(--text); background: var(--panel); border-radius: 5px; }
+.editor { flex: 1; min-height: 0; display: flex; font: 13px/20px var(--mono); }
+.gutter {
+  flex: none;
+  min-width: 44px;
+  padding: 10px 6px 10px 8px;
+  text-align: right;
+  color: #56627f;
+  background: #131929;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  user-select: none;
+  white-space: pre;
+}
+.gutter div { height: 20px; }
+.gutter .err { color: #fff; background: #a3333a; border-radius: 3px; cursor: help; }
+.code-wrap { position: relative; flex: 1; min-width: 0; }
+.highlight, #code {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  font: inherit;
+  white-space: pre;
+  tab-size: 4;
+  overflow: auto;
+}
+.highlight { color: var(--text); pointer-events: none; overflow: hidden; }
+#code {
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #fff;
+}
+#code::selection { background: rgba(110, 168, 254, 0.35); }
+.tok-kw { color: #ff8fb1; }
+.tok-str { color: #a5d6a7; }
+.tok-num { color: #f0b45c; }
+.tok-com { color: #6b7896; font-style: italic; }
+.tok-fn { color: #82b1ff; }
+.tok-builtin { color: #7fdbca; }
+.tok-const { color: #c792ea; }
+.tok-op { color: #9fb4d9; }
+.panel { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px; }
+.output, .error { margin: 0; font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.error { color: var(--err); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.diagnostics { list-style: none; margin: 8px 0 0; padding: 0; }
+.diagnostics li { font: 13px/1.5 var(--mono); color: var(--err); padding: 4px 6px; border-left: 3px solid var(--err); margin-bottom: 4px; background: rgba(255, 123, 114, 0.08); cursor: pointer; white-space: pre-wrap; }
+.status { padding: 6px 10px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel2); min-height: 30px; }
+.status.ok { color: var(--ok); }
+.status.fail { color: var(--err); }
+[hidden] { display: none !important; }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; grid-template-rows: minmax(260px, 1fr) minmax(220px, 1fr); }
+}

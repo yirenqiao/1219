@@ -1,0 +1,39 @@
+// 闭包：函数可以记住它被创建时的环境
+fn make_counter(start = 0, step = 1) {
+    let count = start
+    return fn() {
+        count += step
+        return count
+    }
+}
+
+let a = make_counter()
+let b = make_counter(100, 10)
+print(a(), a(), a())
+print(b(), b())
+
+// 每次循环迭代都有自己的变量，闭包捕获的是各自的值
+let fns = []
+for i in 0..3 {
+    fns.push(fn() => i * i)
+}
+print(fns.map(fn(f) => f()))
+
+// 高阶函数与函数组合
+fn compose(...fs) {
+    return fn(x) {
+        let acc = x
+        for f in fs {
+            acc = f(acc)
+        }
+        return acc
+    }
+}
+
+let inc = fn(x) => x + 1
+let double = fn(x) => x * 2
+print(compose(inc, double, inc)(5))
+
+// 柯里化
+let add = fn(a) => fn(b) => fn(c) => a + b + c
+print(add(1)(2)(3))

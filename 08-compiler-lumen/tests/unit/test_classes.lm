@@ -1,0 +1,159 @@
+// 类、继承、方法绑定
+class Animal {
+    init(name, sound = "...") {
+        this.name = name
+        this.sound = sound
+    }
+
+    speak() {
+        return "${this.name}: ${this.sound}"
+    }
+
+    kind() {
+        return "animal"
+    }
+}
+
+class Dog < Animal {
+    init(name) {
+        super.init(name, "汪")
+        this.tricks = []
+    }
+
+    kind() {
+        return "dog/" + super.kind()
+    }
+
+    learn(t) {
+        this.tricks.push(t)
+        return this
+    }
+}
+
+class Puppy < Dog {
+    speak() {
+        return super.speak() + "!"
+    }
+}
+
+fn test_basic_class() {
+    let a = Animal("猫", "喵")
+    assert_eq(a.speak(), "猫: 喵")
+    assert_eq(a.name, "猫")
+    a.name = "虎"
+    a.extra = 1
+    assert_eq(a.speak(), "虎: 喵")
+    assert_eq(a.extra, 1)
+    assert_eq(Animal("x").sound, "...")
+    assert_eq(type(a), "Animal")
+    assert_eq(str(Animal), "<class Animal>")
+    assert_eq(str(a), "<Animal instance>")
+    assert_eq(Animal.name, "Animal")
+}
+
+fn test_inheritance() {
+    let d = Dog("旺财")
+    assert_eq(d.speak(), "旺财: 汪")
+    assert_eq(d.kind(), "dog/animal")
+    assert_eq(d.learn("坐").learn("握手").tricks, ["坐", "握手"])
+    let p = Puppy("小白")
+    assert_eq(p.speak(), "小白: 汪!")
+    assert_eq(p.kind(), "dog/animal")
+    assert(p is Puppy)
+    assert(p is Dog)
+    assert(p is Animal)
+    assert(!(d is Puppy))
+    assert(!(1 is Animal))
+    assert_throws(fn() => p is 5, "E0301")
+}
+
+fn test_bound_methods() {
+    let d = Dog("阿黄")
+    let speak = d.speak
+    assert_eq(speak(), "阿黄: 汪")
+    let fs = [d.kind, Animal("x").kind]
+    assert_eq(fs.map(fn(f) => f()), ["dog/animal", "animal"])
+}
+
+fn test_fields_holding_functions() {
+    let a = Animal("x")
+    a.act = fn(n) => n * 2
+    assert_eq(a.act(4), 8)
+}
+
+fn test_errors() {
+    let a = Animal("x")
+    assert_throws(fn() => a.nope, "E0308")
+    assert_throws(fn() => a.nope(), "E0308")
+    assert_throws(fn() => Animal(), "E0306")
+    assert_throws(fn() => Animal(1, 2, 3), "E0306")
+    assert_throws(fn() { let n = 5; n.x = 1 }, "E0319")
+    assert_throws(fn() { "s".x = 1 }, "E0319")
+    class Empty {}
+    assert_eq(type(Empty()), "Empty")
+    assert_throws(fn() => Empty(1), "E0306")
+    let not_class = 5
+    assert_throws(fn() {
+        class Bad < not_class {}
+    }, "E0314")
+}
+
+fn test_this_in_closure() {
+    class Counter {
+        init() {
+            this.n = 0
+        }
+
+        incrementer() {
+            return fn() {
+                this.n += 1
+                return this.n
+            }
+        }
+    }
+    let c = Counter()
+    let inc = c.incrementer()
+    inc()
+    inc()
+    assert_eq(c.n, 2)
+}
+
+fn test_local_class_and_super_in_closure() {
+    class Base {
+        hello() {
+            return "base"
+        }
+    }
+    class Derived < Base {
+        hello() {
+            let f = fn() => super.hello() + "+derived"
+            return f()
+        }
+    }
+    assert_eq(Derived().hello(), "base+derived")
+}
+
+fn test_init_returns_instance() {
+    class P {
+        init(x) {
+            this.x = x
+            if x > 5 {
+                return
+            }
+            this.small = true
+        }
+    }
+    assert_eq(P(9).x, 9)
+    assert_eq(P(1).small, true)
+    assert_throws(fn() => P(9).small, "E0308")
+}
+
+fn test_method_spread_call() {
+    class Sum {
+        add(...xs) {
+            return xs.sum()
+        }
+    }
+    let args = [1, 2, 3]
+    assert_eq(Sum().add(...args), 6)
+}

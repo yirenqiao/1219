@@ -1,0 +1,44 @@
+// 控制流综合
+let i = 0
+while i < 10 {
+    i += 1
+    if i % 2 == 0 { continue }
+    if i > 7 { break }
+    write(i, " ")
+}
+print()
+
+for a in 1..4 {
+    for b in 1..4 {
+        if b > a { break }
+        write(a * b, "\t")
+    }
+    print()
+}
+
+// FizzBuzz
+for n in 1..=15 {
+    print(match [n % 3, n % 5] {
+        [0, 0] => "FizzBuzz"
+        [0, _] => "Fizz"
+        [_, 0] => "Buzz"
+        _ => n
+    })
+}
+
+// 嵌套函数与提前返回
+fn find_pair(xs, target) {
+    for i, a in xs {
+        for j, b in xs {
+            if i < j && a + b == target {
+                return [a, b]
+            }
+        }
+    }
+    return nil
+}
+print(find_pair([1, 5, 9, 14], 14), find_pair([1, 2], 99))
+
+// 分号分隔与同一行多条语句
+let p = 1; let q = 2; print(p + q)
+if p < q { print("lt") } else { print("ge") }

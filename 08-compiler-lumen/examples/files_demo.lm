@@ -1,0 +1,9 @@
+// 文件读写（仅命令行模式可用）：lumen run examples/files_demo.lm
+let path = "/tmp/lumen_files_demo.txt"
+fs.write(path, "第一行\n")
+fs.append(path, "第二行\n")
+let text = fs.read(path)
+print(text.lines())
+print(fs.exists(path))
+fs.remove(path)
+print(fs.exists(path))

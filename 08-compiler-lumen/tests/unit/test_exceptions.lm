@@ -1,0 +1,276 @@
+// 异常：throw / try / catch / finally
+class MyError < Error {
+    init(msg, extra) {
+        super.init(msg, "MY01")
+        this.extra = extra
+    }
+}
+
+fn test_throw_and_catch_values() {
+    let got = []
+    for v in [1, "s", nil, [1], Error("e")] {
+        try {
+            throw v
+        } catch e {
+            got.push(type(e))
+        }
+    }
+    assert_eq(got, ["int", "string", "nil", "list", "Error"])
+}
+
+fn test_error_fields() {
+    try {
+        throw MyError("boom", 42)
+    } catch e {
+        assert_eq(e.message, "boom")
+        assert_eq(e.code, "MY01")
+        assert_eq(e.extra, 42)
+        assert(e is MyError)
+        assert(e is Error)
+        assert(e.stack.contains("test_error_fields"))
+        assert_eq(str(e), "MyError: boom")
+    }
+    let e2 = Error()
+    assert_eq(e2.message, "")
+    assert_eq(e2.code, nil)
+}
+
+fn test_runtime_error_fields() {
+    try {
+        let x = [1][5]
+    } catch e {
+        assert_eq(e.code, "E0307")
+        assert(e is Error)
+        assert(e.stack.contains("test_exceptions.lm:"))
+    }
+}
+
+fn test_finally_order() {
+    let log = []
+    fn f(mode) {
+        try {
+            log.push("try")
+            if mode == "throw" {
+                throw "x"
+            }
+            if mode == "return" {
+                return "ret"
+            }
+        } catch e {
+            log.push("catch")
+            return "caught"
+        } finally {
+            log.push("finally")
+        }
+        return "end"
+    }
+    assert_eq(f("ok"), "end")
+    assert_eq(f("throw"), "caught")
+    assert_eq(f("return"), "ret")
+    assert_eq(log, ["try", "finally", "try", "catch", "finally", "try", "finally"])
+}
+
+fn test_finally_without_catch_propagates() {
+    let log = []
+    fn f() {
+        try {
+            throw "inner"
+        } finally {
+            log.push("cleanup")
+        }
+    }
+    try {
+        f()
+    } catch e {
+        log.push(e)
+    }
+    assert_eq(log, ["cleanup", "inner"])
+}
+
+fn test_nested_try() {
+    let log = []
+    try {
+        try {
+            throw "a"
+        } catch e {
+            log.push("inner:" + e)
+            throw "b"
+        } finally {
+            log.push("inner finally")
+        }
+    } catch e {
+        log.push("outer:" + e)
+    } finally {
+        log.push("outer finally")
+    }
+    assert_eq(log, ["inner:a", "inner finally", "outer:b", "outer finally"])
+}
+
+fn test_throw_in_finally_replaces() {
+    let r = nil
+    try {
+        try {
+            throw "first"
+        } finally {
+            throw "second"
+        }
+    } catch e {
+        r = e
+    }
+    assert_eq(r, "second")
+}
+
+fn test_break_continue_through_finally() {
+    let log = []
+    for i in 0..5 {
+        try {
+            if i == 1 {
+                continue
+            }
+            if i == 3 {
+                break
+            }
+            log.push(i)
+        } finally {
+            log.push("f${i}")
+        }
+    }
+    assert_eq(log, [0, "f0", "f1", 2, "f2", "f3"])
+}
+
+fn test_return_through_nested_finally() {
+    let log = []
+    fn f() {
+        try {
+            try {
+                return "value"
+            } finally {
+                log.push("inner")
+            }
+        } finally {
+            log.push("outer")
+        }
+    }
+    assert_eq(f(), "value")
+    assert_eq(log, ["inner", "outer"])
+}
+
+fn test_finally_sees_outer_variable_not_inner() {
+    let x = "outer"
+    let seen = nil
+    fn f() {
+        try {
+            let x = "inner"
+            return x
+        } finally {
+            seen = x
+        }
+    }
+    assert_eq(f(), "inner")
+    assert_eq(seen, "outer")
+}
+
+fn test_exception_through_closures_and_methods() {
+    class Thrower {
+        go(n) {
+            if n == 0 {
+                throw Error("deep")
+            }
+            return [1].map(fn(x) => this.go(n - 1))
+        }
+    }
+    let msg = nil
+    try {
+        Thrower().go(5)
+    } catch e {
+        msg = e.message
+        assert(e.stack.contains("go"))
+    }
+    assert_eq(msg, "deep")
+}
+
+fn test_catch_restores_stack() {
+    fn risky(xs) {
+        let a = 1
+        let b = 2
+        try {
+            let c = 3
+            let d = [a, b, c, xs[10]]
+        } catch e {
+            return a + b
+        }
+        return 0
+    }
+    assert_eq(risky([]), 3)
+    let total = 0
+    for i in 0..100 {
+        try {
+            let t = [i, i + 1]
+            throw t
+        } catch e {
+            total += e[1]
+        }
+    }
+    assert_eq(total, 5050)
+}
+
+fn test_try_inside_expression_block() {
+    let v = [1, if true {
+        let r = 0
+        try {
+            throw 5
+        } catch e {
+            r = e
+        }
+        r
+    } else {
+        0
+    }, 3]
+    assert_eq(v, [1, 5, 3])
+}
+
+fn test_closure_captured_in_try_survives() {
+    let f = nil
+    try {
+        let secret = "kept"
+        f = fn() => secret
+        throw "x"
+    } catch e {
+    }
+    assert_eq(f(), "kept")
+}
+
+fn test_rethrow_keeps_original_stack() {
+    fn origin() {
+        throw Error("orig")
+    }
+    let stack = nil
+    try {
+        try {
+            origin()
+        } catch e {
+            throw e
+        }
+    } catch e {
+        stack = e.stack
+    }
+    assert(stack.contains("origin"))
+}
+
+fn test_assert_messages() {
+    let e = assert_throws(fn() => assert(false, "custom"), "E0330")
+    assert(e.message.contains("custom"))
+    let e2 = assert_throws(fn() => assert_eq(1, 2), "E0331")
+    assert(e2.message.contains("2"))
+    assert_throws(fn() => assert_throws(fn() => 1))
+}
+
+fn test_catch_without_variable() {
+    let ok = false
+    try {
+        throw 1
+    } catch {
+        ok = true
+    }
+    assert(ok)
+}

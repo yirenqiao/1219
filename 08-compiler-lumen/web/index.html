@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Playground</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1><span class="logo">◈</span> Lumen <span class="sub" data-i18n="subtitle">Playground</span></h1>
+  <div class="toolbar">
+    <label class="field"><span data-i18n="examples">Examples</span>
+      <select id="examples" aria-label="examples"></select>
+    </label>
+    <button id="run" class="primary" type="button"><span data-i18n="run">Run</span> <kbd>Ctrl+Enter</kbd></button>
+    <button id="format" type="button" data-i18n="format">Format</button>
+    <button id="disasm" type="button" data-i18n="bytecode">Bytecode</button>
+    <button id="share" type="button" data-i18n="share">Share</button>
+    <label class="field"><span data-i18n="language">Language</span>
+      <select id="lang" aria-label="language">
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+  </div>
+</header>
+<main>
+  <section class="pane editor-pane">
+    <div class="pane-title" data-i18n="editor">Editor</div>
+    <div class="editor" id="editor">
+      <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <div class="code-wrap">
+        <pre class="highlight" id="highlight" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="code"></textarea>
+      </div>
+    </div>
+  </section>
+  <section class="pane output-pane">
+    <div class="tabs">
+      <button id="tab-output" class="tab active" type="button" data-i18n="output">Output</button>
+      <button id="tab-bytecode" class="tab" type="button" data-i18n="bytecode">Bytecode</button>
+    </div>
+    <div id="panel-output" class="panel">
+      <pre id="output" class="output"></pre>
+      <pre id="error" class="error" hidden></pre>
+      <ul id="diagnostics" class="diagnostics"></ul>
+    </div>
+    <div id="panel-bytecode" class="panel" hidden>
+      <pre id="bytecode" class="output"></pre>
+    </div>
+    <div id="status" class="status" role="status"></div>
+  </section>
+</main>
+<script src="/i18n.js"></script>
+<script src="/highlight.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

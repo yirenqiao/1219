@@ -1,0 +1,8 @@
+// 模块导入（需要文件访问，Playground 的沙箱里不可用）：lumen run examples/modules_demo.lm
+import "./lib/geometry.lm" as geo
+import "./lib/strings.lm"
+
+print(geo.circle_area(2))
+print(geo.Point(3, 4).length())
+print(strings.title_case("hello lumen world"))
+print(geo.ORIGIN.length())

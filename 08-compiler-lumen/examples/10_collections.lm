@@ -1,0 +1,43 @@
+// 列表与 map 的常用操作：词频统计
+let text = "the quick brown fox jumps over the lazy dog the fox"
+let words = text.split()
+
+let freq = {}
+for w in words {
+    freq[w] = freq.get(w, 0) + 1
+}
+
+let entries = freq.entries().sort(fn(a, b) => b[1] - a[1])
+for e in entries.slice(0, 3) {
+    print(e[0].pad_end(6), "#" * e[1], e[1])
+}
+
+// map / filter / reduce
+let nums = (1..=10).to_list()
+let evens = nums.filter(fn(n) => n % 2 == 0)
+let total = nums.reduce(fn(acc, n) => acc + n)
+print(evens, total, nums.map(fn(n) => n * n).sum())
+print(nums.any(fn(n) => n > 9), nums.all(fn(n) => n > 1), nums.find(fn(n) => n * n > 50))
+
+// 展开与解构
+let head = [0, ...evens, 99]
+fn sum_all(...xs) {
+    return xs.sum()
+}
+print(head, sum_all(...head))
+
+// 分组
+let people = [
+    {name: "Ada", team: "编译器"},
+    {name: "Lin", team: "运行时"},
+    {name: "Kenji", team: "编译器"},
+]
+let groups = {}
+for p in people {
+    if !groups.has(p["team"]) {
+        groups[p["team"]] = []
+    }
+    groups[p["team"]].push(p["name"])
+}
+print(groups)
+print(sorted(groups.keys()), [3, 1, 2].sort(), ["b", "a"].sort())

@@ -1,0 +1,3 @@
+let s = "a ${1 + /* c */ 2} b ${ x // d
+ }"   // tail
+let t = "${[1, /* in list */ 2]}"

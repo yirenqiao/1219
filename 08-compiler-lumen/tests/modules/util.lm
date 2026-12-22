@@ -1,0 +1,9 @@
+print("loading util")
+const VERSION = "1.2"
+let _count = 0
+let _secret = "hidden"
+fn double(x) { return x * 2 }
+fn counter() {
+    _count += 1
+    return _count
+}

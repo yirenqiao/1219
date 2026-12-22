@@ -1,0 +1,14 @@
+[
+  {"file": "01_hello.lm", "title": {"zh": "入门：变量与表达式", "ja": "入門：変数と式", "en": "Basics: variables and expressions"}},
+  {"file": "02_closures.lm", "title": {"zh": "闭包与高阶函数", "ja": "クロージャと高階関数", "en": "Closures and higher-order functions"}},
+  {"file": "03_classes.lm", "title": {"zh": "类与继承", "ja": "クラスと継承", "en": "Classes and inheritance"}},
+  {"file": "04_patterns.lm", "title": {"zh": "模式匹配", "ja": "パターンマッチ", "en": "Pattern matching"}},
+  {"file": "05_json.lm", "title": {"zh": "JSON 处理", "ja": "JSON の処理", "en": "Working with JSON"}},
+  {"file": "06_errors.lm", "title": {"zh": "异常处理", "ja": "例外処理", "en": "Error handling"}},
+  {"file": "07_algorithms.lm", "title": {"zh": "小算法合集", "ja": "アルゴリズム集", "en": "A small set of algorithms"}},
+  {"file": "08_cjk_text.lm", "title": {"zh": "中日文文本处理", "ja": "日本語・中国語のテキスト処理", "en": "CJK text handling"}},
+  {"file": "09_generators.lm", "title": {"zh": "生成器", "ja": "ジェネレータ", "en": "Generators"}},
+  {"file": "10_collections.lm", "title": {"zh": "列表与 map：词频统计", "ja": "リストと map：単語の頻度", "en": "Lists and maps: word frequency"}},
+  {"file": "11_regex.lm", "title": {"zh": "正则表达式", "ja": "正規表現", "en": "Regular expressions"}},
+  {"file": "12_limits.lm", "title": {"zh": "沙箱限制（死循环）", "ja": "サンドボックス制限（無限ループ）", "en": "Sandbox limits (infinite loop)"}}
+]

@@ -1,0 +1,2 @@
+try { import "./throws.lm" } catch e { print("first:", e) }
+try { import "./throws.lm" } catch e { print("second:", e) }

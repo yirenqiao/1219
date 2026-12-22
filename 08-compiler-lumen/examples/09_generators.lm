@@ -1,0 +1,63 @@
+// 生成器：函数体里出现 yield 的函数，调用时返回一个可以逐步取值的生成器
+fn countdown(n) {
+    while n > 0 {
+        yield n
+        n -= 1
+    }
+}
+
+for x in countdown(3) {
+    print(x)
+}
+
+// 无限序列也没问题，按需取值
+fn naturals() {
+    let n = 0
+    while true {
+        yield n
+        n += 1
+    }
+}
+
+fn take_while(gen, pred) {
+    for x in gen {
+        if !pred(x) {
+            return
+        }
+        yield x
+    }
+}
+
+fn squares(gen) {
+    for x in gen {
+        yield x * x
+    }
+}
+
+print(take_while(squares(naturals()), fn(x) => x < 60).to_list())
+print(naturals().take(5))
+
+// 手动推进
+let g = countdown(2)
+print(g.next(), g.next(), g.next(), g.done())
+
+// 用生成器遍历一棵树
+fn walk(node) {
+    if node == nil {
+        return
+    }
+    for x in walk(node["left"]) {
+        yield x
+    }
+    yield node["value"]
+    for x in walk(node["right"]) {
+        yield x
+    }
+}
+
+let tree = {
+    value: 8,
+    left: {value: 3, left: {value: 1}, right: {value: 6}},
+    right: {value: 10, right: {value: 14}},
+}
+print(walk(tree).to_list())

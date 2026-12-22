@@ -1,0 +1,12 @@
+// 紧凑循环与整数 / 浮点运算
+let total = 0
+let i = 0
+while i < 3000000 {
+    total += i % 7 * 3
+    i += 1
+}
+let acc = 0.0
+for k in 0..2000000 {
+    acc += k * 0.5
+}
+print(total, acc)

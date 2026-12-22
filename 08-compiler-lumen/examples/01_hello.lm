@@ -1,0 +1,25 @@
+// 你好，Lumen！变量、字符串插值与基本运算
+let name = "世界"
+print("你好，${name}！")
+
+const PI = 3.14159
+let r = 2
+print("半径为 ${r} 的圆，面积约为 ${PI * r * r}")
+
+// 整数是 64 位的，溢出会报错而不是悄悄回绕
+print(2 ** 62)
+print(7 / 2, 7 % 2, 7.0 / 2)
+
+// if 和 match 都可以当表达式用
+let n = 42
+let kind = if n % 2 == 0 { "偶数" } else { "奇数" }
+print("${n} 是${kind}")
+
+// 列表、map、区间
+let xs = [1, 2, 3]
+xs.push(4)
+let info = {name: "Lumen", tags: ["小", "快"]}
+print(xs, info, 1..5)
+for i in 0..3 {
+    print("第 ${i} 次循环")
+}

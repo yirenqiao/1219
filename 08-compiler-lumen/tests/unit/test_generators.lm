@@ -1,0 +1,183 @@
+// 生成器
+fn count(n) {
+    for i in 0..n {
+        yield i
+    }
+}
+
+fn test_basic() {
+    assert_eq(count(3).to_list(), [0, 1, 2])
+    assert_eq(count(0).to_list(), [])
+    let g = count(2)
+    assert_eq(type(g), "generator")
+    assert_eq(g.done(), false)
+    assert_eq(g.next(), 0)
+    assert_eq(g.next(), 1)
+    assert_eq(g.next(), nil)
+    assert_eq(g.done(), true)
+    assert_eq(g.next(), nil)
+    assert_eq(g.to_list(), [])
+}
+
+fn test_for_with_index() {
+    let out = []
+    for i, v in count(3) {
+        out.push([i, v * 10])
+    }
+    assert_eq(out, [[0, 0], [1, 10], [2, 20]])
+}
+
+fn test_infinite_and_break() {
+    fn nat() {
+        let n = 0
+        while true {
+            yield n
+            n += 1
+        }
+    }
+    let out = []
+    for x in nat() {
+        if x >= 4 {
+            break
+        }
+        out.push(x)
+    }
+    assert_eq(out, [0, 1, 2, 3])
+    assert_eq(nat().take(3), [0, 1, 2])
+    assert_eq(nat().take(0), [])
+}
+
+fn test_nested_generators() {
+    fn pairs(n) {
+        for a in count(n) {
+            for b in count(n) {
+                yield [a, b]
+            }
+        }
+    }
+    assert_eq(pairs(2).to_list(), [[0, 0], [0, 1], [1, 0], [1, 1]])
+}
+
+fn test_generator_state_and_closures() {
+    fn acc() {
+        let total = 0
+        let add = fn(v) { total += v }
+        yield add
+        yield total
+        add(100)
+        yield total
+    }
+    let g = acc()
+    let add = g.next()
+    add(5)
+    assert_eq(g.next(), 5)
+    add(1)
+    assert_eq(g.next(), 106)
+    // 生成器结束后闭包依然可用
+    assert_eq(g.next(), nil)
+    add(1)
+}
+
+fn test_generator_with_try_finally() {
+    let log = []
+    fn g() {
+        try {
+            yield 1
+            throw "oops"
+        } catch e {
+            log.push("caught " + e)
+            yield 2
+        } finally {
+            log.push("finally")
+        }
+        yield 3
+    }
+    assert_eq(g().to_list(), [1, 2, 3])
+    assert_eq(log, ["caught oops", "finally"])
+}
+
+fn test_exception_out_of_generator() {
+    fn bad() {
+        yield 1
+        throw Error("gen failed")
+    }
+    let g = bad()
+    assert_eq(g.next(), 1)
+    assert_throws(fn() => g.next())
+    assert_eq(g.done(), true)
+    assert_eq(g.next(), nil)
+    let seen = []
+    try {
+        for x in bad() {
+            seen.push(x)
+        }
+    } catch e {
+        seen.push(e.message)
+    }
+    assert_eq(seen, [1, "gen failed"])
+}
+
+fn test_generator_args_and_methods() {
+    fn rep(x, n = 2, ...more) {
+        for i in 0..n {
+            yield x
+        }
+        for m in more {
+            yield m
+        }
+    }
+    assert_eq(rep("a").to_list(), ["a", "a"])
+    assert_eq(rep("a", 1, "b", "c").to_list(), ["a", "b", "c"])
+    class Tree {
+        init(items) {
+            this.items = items
+        }
+
+        walk() {
+            for it in this.items {
+                yield it * 2
+            }
+        }
+    }
+    assert_eq(Tree([1, 2]).walk().to_list(), [2, 4])
+}
+
+fn test_return_stops_generator() {
+    fn g() {
+        yield 1
+        return
+        yield 2
+    }
+    assert_eq(g().to_list(), [1])
+}
+
+fn test_reentrant_resume_is_error() {
+    let holder = []
+    fn g() {
+        yield holder[0].next()
+    }
+    let gen = g()
+    holder.push(gen)
+    assert_throws(fn() => gen.next(), "E0318")
+}
+
+fn test_many_generators_gc() {
+    let total = 0
+    for i in 0..200 {
+        let g = count(5)
+        g.next()
+        total += g.next()
+    }
+    assert_eq(total, 200)
+}
+
+fn test_yield_expression_value_and_deep_stack() {
+    fn g() {
+        let got = yield 1
+        yield [got, 1 + (yield 2) ?? 0]
+    }
+    let x = g()
+    assert_eq(x.next(), 1)
+    assert_eq(x.next(), 2)
+    assert_throws(fn() => x.next(), "E0301")
+}

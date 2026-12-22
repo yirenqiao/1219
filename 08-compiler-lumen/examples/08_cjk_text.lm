@@ -1,0 +1,31 @@
+// 中日文文本处理：字符串按码点（而不是字节）计算长度、下标和切片
+let s = "こんにちは、世界！Hello"
+print(len(s), s[0], s[5], s[6..8])
+print(s.reverse())
+print(s.bytes().len(), "个字节，", s.chars().len(), "个字符")
+
+// 标识符也可以用中文或日文
+let 问候语 = {zh: "你好", ja: "こんにちは", en: "Hello"}
+fn 打招呼(名前, 语言 = "zh") {
+    return "${问候语[语言]}，${名前}！"
+}
+print(打招呼("小林"), 打招呼("田中さん", "ja"))
+
+// 统计每个字出现的次数
+let poem = "春眠不觉晓处处闻啼鸟夜来风雨声花落知多少"
+let counts = {}
+for ch in poem {
+    counts[ch] = counts.get(ch, 0) + 1
+}
+let repeated = counts.filter(fn(k, v) => v > 1)
+print("重复出现的字：", repeated)
+
+// 切分、填充与对齐
+let table = [["名称", "数量"], ["苹果", "12"], ["みかん", "7"]]
+for row in table {
+    print(row[0].pad_end(6, "　") + "|" + row[1].pad_start(4))
+}
+
+// 码点与字符互转
+print(ord("中"), chr(26085) + chr(26412), "日本語".code_at(-1))
+print("全角　空格 也能 切分".split())

@@ -1,0 +1,2 @@
+import "./cycle_b.lm"
+print("a loaded")

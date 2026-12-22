@@ -1,0 +1,6 @@
+fn div(a, b) {
+    return a / b
+}
+print("before")
+print(div(1, 0))
+print("after")

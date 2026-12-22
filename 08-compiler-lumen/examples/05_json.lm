@@ -1,0 +1,29 @@
+// JSON：解析、访问、修改、再序列化
+let text = `{
+  "project": "Lumen",
+  "version": 1.0,
+  "stable": true,
+  "authors": [{"name": "小明", "langs": ["zh", "en"]}, {"name": "たろう", "langs": ["ja"]}],
+  "license": null
+}`
+
+let data = json.parse(text)
+print(data["project"], data["version"], data["stable"])
+
+for author in data["authors"] {
+    print("${author["name"]} 会 ${author["langs"].len()} 种语言：${author["langs"].join("、")}")
+}
+
+data["authors"].push({name: "Ann", langs: ["en"]})
+data["stars"] = 128
+data.remove("license")
+
+print(json.stringify(data))
+print(json.stringify({compact: false, nested: [1, [2, 3]]}, 2))
+
+// 解析失败会抛出带错误码的异常
+try {
+    json.parse("{\"a\": [1, 2,}")
+} catch e {
+    print("解析失败：${e.code} ${e.message}")
+}

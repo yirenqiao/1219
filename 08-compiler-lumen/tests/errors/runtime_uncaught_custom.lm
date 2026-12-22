@@ -1,0 +1,3 @@
+class AppError < Error {}
+fn go() { throw AppError("自定义错误") }
+go()

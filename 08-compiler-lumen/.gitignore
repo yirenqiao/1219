@@ -1,0 +1,9 @@
+# 构建产物
+/build/
+/lumen
+*.o
+# 测试与模糊测试留下的临时文件
+/tests/**/*.tmp
+fuzz_last_input.lm
+core
+core.*

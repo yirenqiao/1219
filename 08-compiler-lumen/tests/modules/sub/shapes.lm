@@ -1,0 +1,11 @@
+import "../util.lm" as util
+class Circle {
+    init(r) { this.r = r }
+    area() { return math.pi * this.r * this.r }
+}
+fn area(s) {
+    return match s {
+        {kind: "rect", w, h} => util.double(w * h) / 2
+        _ => 0
+    }
+}

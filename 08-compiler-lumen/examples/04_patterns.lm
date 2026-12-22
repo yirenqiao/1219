@@ -1,0 +1,49 @@
+// 模式匹配：字面量、区间、列表 / map 解构与守卫
+fn describe(v) {
+    return match v {
+        0 => "零"
+        1 | 2 | 3 => "很小的数"
+        4..=9 => "个位数"
+        n if type(n) == "int" && n < 0 => "负数 ${n}"
+        "hello" => "打招呼"
+        [] => "空列表"
+        [x] => "只有一个元素：${x}"
+        [first, ...rest] => "开头是 ${first}，后面还有 ${rest.len()} 个"
+        {type: "circle", r} => "半径为 ${r} 的圆"
+        {type: "rect", w, h} if w == h => "边长 ${w} 的正方形"
+        {type: "rect", w, h} => "${w}x${h} 的矩形"
+        nil => "什么都没有"
+        _ => "不认识：${v}"
+    }
+}
+
+let samples = [
+    0,
+    2,
+    7,
+    -5,
+    "hello",
+    [],
+    [42],
+    [1, 2, 3],
+    {type: "circle", r: 2},
+    {type: "rect", w: 3, h: 3},
+    {type: "rect", w: 3, h: 4},
+    nil,
+    3.14,
+]
+for s in samples {
+    print(describe(s))
+}
+
+// 用模式匹配写一个小的表达式求值器
+fn eval(e) {
+    return match e {
+        ["num", n] => n
+        ["add", a, b] => eval(a) + eval(b)
+        ["mul", a, b] => eval(a) * eval(b)
+        ["neg", a] => -eval(a)
+    }
+}
+
+print(eval(["add", ["num", 2], ["mul", ["num", 3], ["neg", ["num", 4]]]]))

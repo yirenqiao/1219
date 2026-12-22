@@ -1,0 +1,8 @@
+// 沙箱限制演示：在 Playground 里运行会被干净地终止，而不会卡住服务器
+// （用 lumen run --sandbox 运行也是同样的效果）
+print("开始一个停不下来的循环……")
+let n = 0
+while true {
+    n += 1
+}
+print("这一行永远不会执行")

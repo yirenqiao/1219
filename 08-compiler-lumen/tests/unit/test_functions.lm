@@ -1,0 +1,177 @@
+// 函数、闭包、默认参数、可变参数
+fn test_defaults_and_variadic() {
+    fn f(a, b = 10, c = a + b) {
+        return [a, b, c]
+    }
+    assert_eq(f(1), [1, 10, 11])
+    assert_eq(f(1, 2), [1, 2, 3])
+    assert_eq(f(1, 2, 9), [1, 2, 9])
+    assert_throws(fn() => f(1, nil), "E0301")
+    assert_throws(fn() => f(), "E0306")
+    assert_throws(fn() => f(1, 2, 3, 4), "E0306")
+    fn v(first, ...rest) {
+        return [first, rest]
+    }
+    assert_eq(v(1), [1, []])
+    assert_eq(v(1, 2, 3), [1, [2, 3]])
+    assert_eq(v(...[7, 8, 9]), [7, [8, 9]])
+    assert_eq(v(0, ...[1], ...[2, 3]), [0, [1, 2, 3]])
+    fn only(...xs) {
+        return xs.len()
+    }
+    assert_eq(only(), 0)
+    assert_eq(max(...[3, 8, 1]), 8)
+}
+
+fn test_closures_capture_variables() {
+    fn counter() {
+        let n = 0
+        return {inc: fn() {
+            n += 1
+            return n
+        }, get: fn() => n}
+    }
+    let c = counter()
+    c["inc"]()
+    c["inc"]()
+    assert_eq(c["get"](), 2)
+    let d = counter()
+    assert_eq(d["get"](), 0)
+}
+
+fn test_loop_variable_capture() {
+    let fs = []
+    for i in 0..3 {
+        fs.push(fn() => i)
+    }
+    assert_eq(fs.map(fn(f) => f()), [0, 1, 2])
+    let gs = []
+    let j = 0
+    while j < 3 {
+        let k = j
+        gs.push(fn() => k)
+        j += 1
+    }
+    assert_eq(gs.map(fn(f) => f()), [0, 1, 2])
+}
+
+fn test_shared_upvalue() {
+    let x = 1
+    let set = fn(v) { x = v }
+    let get = fn() => x
+    set(42)
+    assert_eq(get(), 42)
+    assert_eq(x, 42)
+    x = 7
+    assert_eq(get(), 7)
+}
+
+fn test_deep_nesting_capture() {
+    fn a() {
+        let v = "a"
+        fn b() {
+            fn c() {
+                return v + "!"
+            }
+            return c
+        }
+        return b()
+    }
+    assert_eq(a()(), "a!")
+}
+
+fn test_recursion() {
+    fn fact(n) {
+        if n <= 1 {
+            return 1
+        }
+        return n * fact(n - 1)
+    }
+    assert_eq(fact(20), 2432902008176640000)
+    fn is_even(n) {
+        if n == 0 {
+            return true
+        }
+        return is_odd_helper(n - 1)
+    }
+    assert_eq(is_even(10), true)
+    fn depth(n) {
+        if n == 0 {
+            return 0
+        }
+        return 1 + depth(n - 1)
+    }
+    assert_eq(depth(5000), 5000)
+    fn forever(n) {
+        return forever(n + 1)
+    }
+    assert_throws(fn() => forever(0), "E0402")
+}
+
+fn is_odd_helper(n) {
+    if n == 0 {
+        return false
+    }
+    return n == 1 || is_odd_helper(n - 2)
+}
+
+fn test_first_class() {
+    let ops = {add: fn(a, b) => a + b, mul: fn(a, b) => a * b}
+    assert_eq(ops["add"](2, 3), 5)
+    assert_eq(ops["mul"](2, 3), 6)
+    let apply = fn(f, ...args) => f(...args)
+    assert_eq(apply(ops["add"], 1, 2), 3)
+    assert_eq(apply(len, "abc"), 3)
+    let m = [1, 2].map
+    assert_eq(m(fn(x) => x + 1), [2, 3])
+    let up = "abc".upper
+    assert_eq(up(), "ABC")
+    assert_eq((fn(x) => x * 2)(4), 8)
+    assert_eq(str(fn() => 1), "<fn anonymous>")
+    assert_eq(str(test_first_class), "<fn test_first_class>")
+}
+
+fn test_block_scoping() {
+    let x = 1
+    {
+        let x = 2
+        assert_eq(x, 2)
+        {
+            let x = 3
+            assert_eq(x, 3)
+        }
+    }
+    assert_eq(x, 1)
+    if true {
+        let y = 5
+        x = y
+    }
+    assert_eq(x, 5)
+}
+
+fn test_if_and_match_expressions() {
+    let a = if 1 > 2 { "x" } else if 2 > 1 { "y" } else { "z" }
+    assert_eq(a, "y")
+    let b = if false { 1 }
+    assert_eq(b, nil)
+    let c = [if true { 1 } else { 2 }, match 3 { 3 => "three", _ => "?" }]
+    assert_eq(c, [1, "three"])
+    let d = if true {
+        let t = 10
+        t * 2
+    } else {
+        0
+    }
+    assert_eq(d, 20)
+    fn f(n) {
+        return 1 + if n > 0 { n } else { -n } + 1
+    }
+    assert_eq(f(-5), 7)
+}
+
+fn test_arity_errors() {
+    assert_throws(fn() => len(), "E0306")
+    assert_throws(fn() => len(1, 2), "E0306")
+    assert_throws(fn() => (fn(a) => a)(), "E0306")
+    assert_throws(fn() => len(5), "E0310")
+}

@@ -1,0 +1,4 @@
+init runs
+first: init failed
+init runs
+second: init failed

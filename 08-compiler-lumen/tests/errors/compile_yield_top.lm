@@ -1,0 +1,2 @@
+yield 1
+class C { init() { yield 2 } }

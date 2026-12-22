@@ -1,0 +1,63 @@
+sort cmp throws threw cmp
+sort cmp non-number threw E0321
+map mutate in each => 50
+list shrink in for => 3
+nul string => [3, [97, 0, 98], true, ["a", "b"], "x\0y"]
+gen in own finally threw E0318
+gen deep recursion => 3000
+gen recursion overflow threw E0402
+yield in default => [5, nil]
+closure outlives gen => [2, 3]
+resume done gen in for => [[1], []]
+for over gen break then continue => [2, 3, 4]
+match huge nested => 1
+class method named like builtin => [7, 2]
+field shadows method => 2
+call non-callable field threw E0305
+super missing threw E0308
+init via bound => 9
+inherit init => 4
+deep equal cyclic => false
+map key 1 vs 1.0 vs true => [2, "b", [1, true]]
+nan key threw E0313
+neg zero key => z
+big float key => 2
+slice extremes => [[1, 2, 3], "", [1, 2, 3], "日本語"]
+range extremes => [[9223372036854775806], 9223372036854775807, [9223372036854775807, -1]]
+range incl overflow threw E0304
+range sum => 3
+int parse edges threw E0317
+float fmt => [1e+22, 1e-05, 1.2345678901234568e+17, 4.94065645841247e-324, 1.7976931348623157e+308, -0.0, 0.7999999999999999]
+pow edges threw E0304
+pow ok => [-9223372036854775808, -1, 0, 1, true]
+shift => [1, -9223372036854775808, 0, -1, -4611686018427387904]
+mod => [2, -2, 1.5, 0, 9223372036854775807]
+div => [-9223372036854775808, -9223372036854775807, -3, -3, 0]
+abs/neg => [9223372036854775807, true]
+compare int float => [true, true, true, false, true]
+string compare => [true, false, true, true]
+interp instance => <P instance> Error: m [<P instance>]
+json big => 1000
+json numbers => [inf, -inf, 0.0, 0, 100.0, 9.223372036854776e+18]
+json dup keys => {"a": 2}
+re empty pattern => [["", "", ""], "-a-b-", true]
+re unicode class => ["中文"]
+re anchors => [2, 2, ">a\n>b"]
+glob huge => false
+spread non-list threw E0311
+spread map string => ["a", "b", "日", "本"]
+too many args natives threw E0308
+assign upvalue const-like => [2, 3, 3]
+recursive closure => 3628800
+shadow builtin local => [5, 99]
+try in loop with continue in finally => 3
+return in finally overrides => 2
+throw in catch runs finally => ["f", 2]
+break out of nested try in gen => [0, "f0", "o0", "f1", "o1"]
+deep list print => 133
+deep equal => false
+is non-class threw E0301
+in bad threw E0301
+index bad threw E0309
+call class as fn w/ gen init? => [1, 2]
+done

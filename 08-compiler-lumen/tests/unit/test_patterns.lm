@@ -1,0 +1,144 @@
+// match 模式匹配
+fn classify(v) {
+    return match v {
+        0 => "zero"
+        1 | 2 => "small"
+        -1 => "minus one"
+        3..10 => "medium"
+        10..=20 => "large"
+        1.5 => "float"
+        "a" | "b" => "letter"
+        true => "yes"
+        false => "no"
+        nil => "nil"
+        [] => "empty"
+        [x] => "one:${x}"
+        [x, y] => "two:${x},${y}"
+        [x, ...rest] => "many:${x}+${rest.len()}"
+        {kind: "pt", x, y} => "pt(${x},${y})"
+        {name: n} => "named ${n}"
+        {} => "map"
+        other => "other:${type(other)}"
+    }
+}
+
+fn test_literals() {
+    assert_eq(classify(0), "zero")
+    assert_eq(classify(2), "small")
+    assert_eq(classify(-1), "minus one")
+    assert_eq(classify(3), "medium")
+    assert_eq(classify(9), "medium")
+    assert_eq(classify(10), "large")
+    assert_eq(classify(20), "large")
+    assert_eq(classify(21), "other:int")
+    assert_eq(classify(1.5), "float")
+    assert_eq(classify("b"), "letter")
+    assert_eq(classify(true), "yes")
+    assert_eq(classify(false), "no")
+    assert_eq(classify(nil), "nil")
+    assert_eq(classify(1.0), "small")
+}
+
+fn test_destructuring() {
+    assert_eq(classify([]), "empty")
+    assert_eq(classify([7]), "one:7")
+    assert_eq(classify([7, 8]), "two:7,8")
+    assert_eq(classify([7, 8, 9]), "many:7+2")
+    assert_eq(classify({kind: "pt", x: 1, y: 2}), "pt(1,2)")
+    assert_eq(classify({name: "n"}), "named n")
+    assert_eq(classify({z: 1}), "map")
+    assert_eq(classify("zzz"), "other:string")
+}
+
+fn test_nested_and_guards() {
+    fn f(v) {
+        return match v {
+            [[a, b], {k: [c, ...]}] if a + b == c => "sum"
+            [[a, _], {k: [c, ...tail]}] => "nosum:${a},${c},${tail}"
+            [_, _] => "pair"
+            n if n is Error => "error"
+            _ => "?"
+        }
+    }
+    assert_eq(f([[1, 2], {k: [3]}]), "sum")
+    assert_eq(f([[1, 2], {k: [4, 5]}]), "nosum:1,4,[5]")
+    assert_eq(f([1, 2]), "pair")
+    assert_eq(f(Error("x")), "error")
+    assert_eq(f(1), "?")
+}
+
+fn test_no_match_throws() {
+    assert_throws(fn() => match 5 { 1 => "a" }, "E0312")
+    assert_throws(fn() => match [1, 2] { [x] => x }, "E0312")
+}
+
+fn test_match_statement_and_blocks() {
+    let log = []
+    for v in [1, "x", [1, 2]] {
+        match v {
+            1 => {
+                log.push("one")
+                log.push("!")
+            }
+            [a, b] => log.push(a + b)
+            _ => {}
+        }
+    }
+    assert_eq(log, ["one", "!", 3])
+}
+
+fn test_bindings_do_not_leak_and_closures() {
+    let x = "outer"
+    let fs = []
+    for v in [[1], [2]] {
+        match v {
+            [x] => fs.push(fn() => x * 10)
+        }
+    }
+    assert_eq(x, "outer")
+    assert_eq(fs.map(fn(f) => f()), [10, 20])
+}
+
+fn test_match_in_expression_context() {
+    let total = 0
+    for v in [1, 2, 3] {
+        total += 10 * match v {
+            1 => 1
+            _ => {
+                let t = v * 2
+                t
+            }
+        } + 1
+    }
+    assert_eq(total, 10 + 1 + 40 + 1 + 60 + 1)
+}
+
+fn test_break_continue_inside_match() {
+    let out = []
+    for i in 0..10 {
+        match i {
+            1 | 3 => continue
+            6 => break
+            n => out.push(n)
+        }
+    }
+    assert_eq(out, [0, 2, 4, 5])
+}
+
+fn test_failed_arm_leaves_no_bindings() {
+    let r = match [1, 2, 3] {
+        [a, b, 99] => "no"
+        [a, 5, c] => "no"
+        [a, b, c] => a + b + c
+    }
+    assert_eq(r, 6)
+}
+
+fn test_string_and_rest_wildcard() {
+    let r = match ["cmd", "a", "b"] {
+        ["cmd", ...] => "cmd"
+        _ => "?"
+    }
+    assert_eq(r, "cmd")
+    assert_eq(match "héllo" { "héllo" => 1, _ => 0 }, 1)
+}

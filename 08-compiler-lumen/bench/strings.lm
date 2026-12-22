@@ -1,0 +1,18 @@
+// 字符串构建：拼接、插值、join、split
+let parts = []
+for i in 0..200000 {
+    parts.push("item${i}")
+}
+let joined = parts.join(",")
+let pieces = joined.split(",")
+let s = ""
+for i in 0..20000 {
+    s += "ab"
+}
+let up = 0
+for p in pieces {
+    if p.ends_with("7") {
+        up += p.len()
+    }
+}
+print(joined.len(), pieces.len(), s.len(), up)
