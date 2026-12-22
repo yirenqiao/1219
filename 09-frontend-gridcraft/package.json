@@ -1,0 +1,17 @@
+{
+  "name": "gridcraft",
+  "version": "1.0.0",
+  "description": "Offline-first spreadsheet web app — vanilla JS, zero dependencies, no build step",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node serve.js 4000",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs",
+    "test:all": "node --test --test-concurrency=1 tests/unit/*.test.mjs tests/e2e/*.test.mjs",
+    "perf": "node tests/perf/perf.mjs",
+    "icons": "node tools/gen-icons.mjs"
+  }
+}

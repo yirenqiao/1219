@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1a7f5a">
+<meta name="description" content="GridCraft — offline-first spreadsheet">
+<title>GridCraft</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css" media="print">
+<link rel="stylesheet" href="css/print-portrait.css" media="print" id="print-portrait">
+<link rel="stylesheet" href="css/print-landscape.css" media="not all" id="print-landscape">
+</head>
+<body>
+<div id="app" class="app">
+  <header class="topbar">
+    <button id="btn-home" class="logo-btn" data-i18n-title="act.openDocs" data-i18n-aria="act.openDocs"><img src="icons/icon.svg" alt="" width="26" height="26"></button>
+    <input id="doc-name" class="doc-name" type="text" maxlength="120" spellcheck="false" data-i18n-aria="doc.name" data-i18n-title="doc.name">
+    <span id="save-state" class="save-state" role="status"></span>
+    <span class="spacer"></span>
+    <select id="lang-select" class="lang-select" data-i18n-aria="welcome.language" data-i18n-title="welcome.language"></select>
+    <button id="btn-theme" class="icon-btn"></button>
+  </header>
+  <nav id="menubar" class="menubar" role="menubar" data-i18n-aria="a11y.menubar"></nav>
+  <div id="toolbar" class="toolbar" role="toolbar" data-i18n-aria="a11y.toolbar"></div>
+  <div class="formula-bar">
+    <input id="name-box" class="name-box" type="text" spellcheck="false" autocomplete="off" data-i18n-aria="a11y.nameBox" data-i18n-title="a11y.nameBox">
+    <span class="fx" aria-hidden="true">fx</span>
+    <div class="fwrap"><div id="formula-hl" class="hl" aria-hidden="true"></div><textarea id="formula-input" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" data-i18n-aria="a11y.formulaBar"></textarea></div>
+  </div>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <main id="grid" class="grid">
+    <canvas id="grid-canvas" aria-hidden="true"></canvas>
+    <div id="grid-scroll" class="grid-scroll"><div id="grid-spacer"></div></div>
+    <div id="grid-overlay" class="grid-overlay"></div>
+    <div id="a11y-grid" role="grid" aria-multiselectable="true" data-i18n-aria="a11y.grid">
+      <div role="row">
+        <div id="a11y-cell" role="gridcell" aria-selected="true">
+          <div id="cell-editor-wrap" class="cell-editor-wrap"><div id="cell-hl" class="hl" aria-hidden="true"></div><textarea id="cell-editor" rows="1" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div id="cell-tip" class="cell-tip" role="tooltip" hidden></div>
+  </main>
+  <footer class="bottom">
+    <div id="sheet-tabs" class="sheet-tabs"></div>
+    <div id="statusbar" class="statusbar">
+      <span id="status-info" class="status-info" role="status"></span>
+      <span id="status-agg" class="status-agg" role="status"></span>
+      <span id="status-zoom" class="status-zoom"></span>
+    </div>
+  </footer>
+</div>
+<div id="welcome" class="welcome" hidden></div>
+<div id="layer" class="layer"></div>
+<div id="toasts" class="toasts"></div>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<div id="print-root"></div>
+<noscript>GridCraft needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

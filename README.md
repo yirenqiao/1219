@@ -12,6 +12,7 @@
 | 06 | 数据分析 / 商业智能 | [InsightDesk](06-data-insightdesk/) — 自托管数据分析与报表工具 | Python 标准库 + SQLite + 原生 JS | 导入 CSV / JSON / xlsx、数据质量画像、免写代码的图表探索（11 种图表）、只读 SQL 工作台、仪表盘与分享链接、定时报告与告警、用户与权限、备份恢复、命令行 |
 | 07 | 运维 / 可观测性（SRE） | [PulseWatch](07-sre-pulsewatch/) — 可用性监控与告警系统 | Java 21（只用 JDK，单个 jar，内嵌网页界面） | HTTP / TCP / DNS / 心跳监控、自动开关故障事件、告警规则与通知渠道、维护窗口、响应时间图表、公开状态页、用户与权限、API 令牌、Prometheus 指标、命令行 |
 | 08 | 编译器 / 编程语言 | [Lumen](08-compiler-lumen/) — 自己设计的小型编程语言 | C11（只用 libc / POSIX，单个可执行文件，内嵌网页） | 编译器与字节码虚拟机、垃圾回收、类 / 闭包 / 模式匹配 / 异常 / 生成器 / 模块、标准库、交互环境、代码检查与格式化、测试运行器、带资源限制的沙箱、浏览器里写代码并运行的页面 |
+| 09 | 前端工程 | [GridCraft](09-frontend-gridcraft/) — 断网也能用的浏览器电子表格 | 原生 JavaScript（无框架、无构建步骤） | 约 200 个函数的公式引擎、10 万行流畅滚动、图表、筛选排序与条件格式、CSV / Excel 读写、自动保存与历史版本、离线使用、5 个模板 |
 
 ## 快速运行
 
@@ -42,6 +43,9 @@ cd 07-sre-pulsewatch && make build && java -jar build/pulsewatch.jar serve --dem
 # 08 编程语言：编译（gcc 或 clang），运行示例，或打开网页版（地址见终端输出）
 cd 08-compiler-lumen && make && ./lumen run examples/03_classes.lm
 cd 08-compiler-lumen && ./lumen serve
+
+# 09 前端：启动静态服务器（Node >= 22），打开 http://127.0.0.1:4000 ，可从模板开始
+cd 09-frontend-gridcraft && node serve.js 4000
 ```
 
 ## 语言选择
@@ -56,6 +60,7 @@ cd 08-compiler-lumen && ./lumen serve
 | InsightDesk | 网页界面右上角下拉框（会记住选择）；命令行 `--lang zh\|ja\|en`；导出的报告跟随所选语言 |
 | PulseWatch | 网页界面右上角下拉框（会记住选择）；命令行 `--lang zh\|ja\|en` 或环境变量 `PULSEWATCH_LANG`；通知内容和公开状态页同样三语 |
 | Lumen | `--lang zh\|ja\|en`，或环境变量 `LUMEN_LANG`；网页版右上角下拉框（会记住选择）；报错信息同样三语 |
+| GridCraft | 右上角下拉框（会记住选择），默认跟随浏览器语言；模板内容、数字和日期格式随语言变化 |
 
 ## 测试
 
@@ -75,6 +80,8 @@ cd 08-compiler-lumen && ./lumen serve
 (cd 08-compiler-lumen && make test)                   # 926 项（语言与工具 626、网页单元 211、服务器 89）
 (cd 08-compiler-lumen && make asan)                   # 用内存与未定义行为检查工具再跑一遍，600 项
 (cd 08-compiler-lumen && make e2e)                    # 47 个浏览器端到端检查点
+(cd 09-frontend-gridcraft && npm test)                # 602 项
+(cd 09-frontend-gridcraft && npm run test:e2e)        # 44 项浏览器端到端测试
 ```
 
 各项目的完整命令、配置项和已知局限见各自目录下的 README。

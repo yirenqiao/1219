@@ -1,0 +1,13 @@
+/* 打印样式：隐藏应用界面，只输出 #print-root 里的表格与图表 */
+body { overflow: visible !important; background: #fff !important; color: #000 !important; height: auto !important; }
+#app, #welcome, #layer, #toasts { display: none !important; }
+#print-root { display: block !important; font: 10pt -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+#print-root h1 { font-size: 13pt; margin: 0 0 8pt; }
+.print-table { border-collapse: collapse; table-layout: fixed; }
+.print-table td, .print-table th { padding: 1pt 3pt; overflow: hidden; vertical-align: bottom; white-space: nowrap; }
+.print-table.lines td { border: 0.5pt solid #bbb; }
+.print-table th { background: #eee; border: 0.5pt solid #999; font-weight: 600; text-align: center; font-size: 8pt; }
+.print-table thead { display: table-header-group; }
+.print-table tr { break-inside: avoid; }
+.print-chart { margin-top: 12pt; break-inside: avoid; width: 480px; height: 300px; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
